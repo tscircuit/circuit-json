@@ -16,6 +16,8 @@ export interface SchematicNetLabel {
   anchor_position?: Point | undefined
   anchor_side: "top" | "bottom" | "left" | "right"
   text: string
+  /** Font size in the label's schematic length unit. */
+  font_size?: number
   /** Display-only superscript suffix, e.g. "1" in GND¹. Does not change net identity. */
   display_superscript?: string
   symbol_name?: string | undefined
@@ -39,6 +41,7 @@ export const schematic_net_label = z.object({
   anchor_position: point.optional(),
   anchor_side: z.enum(["top", "bottom", "left", "right"]),
   text: z.string(),
+  font_size: z.number().positive().finite().optional(),
   display_superscript: z.string().optional(),
   symbol_name: z.string().optional(),
   is_movable: z.boolean().optional(),

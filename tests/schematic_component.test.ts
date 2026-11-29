@@ -14,6 +14,18 @@ test("schematic_component defaults to box with pins", () => {
   expect(component.is_box_with_pins).toBe(true)
 })
 
+test("preserves an optional schematic do-not-place flag", () => {
+  expect(schematic_component.parse(baseComponent)).not.toHaveProperty(
+    "do_not_place",
+  )
+  for (const do_not_place of [true, false]) {
+    expect(
+      schematic_component.parse({ ...baseComponent, do_not_place })
+        .do_not_place,
+    ).toBe(do_not_place)
+  }
+})
+
 test("schematic_component allows disabling box with pins", () => {
   const component = schematic_component.parse({
     ...baseComponent,

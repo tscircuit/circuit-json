@@ -49,6 +49,8 @@ export interface SchematicComponent {
   center: Point
   source_component_id?: string
   schematic_component_id: string
+  /** Mark this symbol as do not populate, including in schematic-only designs. */
+  do_not_place?: boolean
   schematic_sheet_id?: string
   schematic_symbol_id?: string
   /** Export metadata for generated boxes and builtin symbols without a schematic_symbol. */
@@ -135,6 +137,7 @@ export const schematic_component = z.object({
   center: point,
   source_component_id: z.string().optional(),
   schematic_component_id: z.string(),
+  do_not_place: z.boolean().optional(),
   schematic_sheet_id: z.string().optional(),
   schematic_symbol_id: z.string().optional(),
   metadata: schematicSymbolMetadata.optional(),

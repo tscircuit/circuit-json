@@ -4020,6 +4020,8 @@ interface SchematicComponent {
   center: Point
   source_component_id?: string
   schematic_component_id: string
+  /** Mark this symbol as do not populate, including in schematic-only designs. */
+  do_not_place?: boolean
   schematic_sheet_id?: string
   schematic_symbol_id?: string
   /** Export metadata for generated boxes and builtin symbols without a schematic_symbol. */
@@ -4322,6 +4324,8 @@ interface SchematicNetLabel {
   anchor_position?: Point | undefined
   anchor_side: "top" | "bottom" | "left" | "right"
   text: string
+  /** Font size in the label's schematic length unit. */
+  font_size?: number
   /** Display-only superscript suffix, e.g. "1" in GND¹. Does not change net identity. */
   display_superscript?: string
   symbol_name?: string | undefined

@@ -1,6 +1,25 @@
 import { test, expect } from "bun:test"
 import { schematic_net_label } from "../src/schematic/schematic_net_label"
 
+test("preserves an optional positive font size in the label's schematic unit", () => {
+  const label = {
+    type: "schematic_net_label",
+    source_net_id: "net_pb7",
+    center: { x: 0, y: 0 },
+    anchor_side: "left",
+    text: "PB7",
+  }
+  expect(schematic_net_label.parse(label)).not.toHaveProperty("font_size")
+  expect(
+    schematic_net_label.parse({ ...label, font_size: 1.27 }).font_size,
+  ).toBe(1.27)
+  for (const font_size of [0, -1, Infinity, NaN]) {
+    expect(schematic_net_label.safeParse({ ...label, font_size }).success).toBe(
+      false,
+    )
+  }
+})
+
 test("schematic_net_label.is_movable defaults to undefined", () => {
   const label = schematic_net_label.parse({
     type: "schematic_net_label",
