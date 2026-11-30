@@ -33,6 +33,7 @@ const pcb_solder_paste_rect = z.object({
   y: distance,
   width: z.number(),
   height: z.number(),
+  corner_radius: z.number().optional(),
   layer: layer_ref,
   pcb_component_id: z.string().optional(),
   pcb_smtpad_id: z.string().optional(),
@@ -62,6 +63,7 @@ const pcb_solder_paste_rotated_rect = z.object({
   y: distance,
   width: z.number(),
   height: z.number(),
+  corner_radius: z.number().optional(),
   ccw_rotation: distance,
   layer: layer_ref,
   pcb_component_id: z.string().optional(),
@@ -166,6 +168,8 @@ export interface PcbSolderPasteRect {
   y: Distance
   width: number
   height: number
+  /** Radius of the rounded corners, so paste can follow a rounded pad. */
+  corner_radius?: number
   layer: LayerRef
   pcb_component_id?: string
   pcb_smtpad_id?: string
@@ -201,6 +205,8 @@ export interface PcbSolderPasteRotatedRect {
   y: Distance
   width: number
   height: number
+  /** Radius of the rounded corners, so paste can follow a rounded pad. */
+  corner_radius?: number
   ccw_rotation: Distance
   layer: LayerRef
   pcb_component_id?: string
