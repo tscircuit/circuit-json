@@ -1,9 +1,153 @@
-import { parseAndConvertSiUnit } from "format-si-unit"
-import { z } from "zod"
-export {
-  parseAndConvertSiUnit,
+import {
+  parseAndConvertSiUnit as upstreamParseAndConvertSiUnit,
   type BaseTscircuitUnit,
 } from "format-si-unit"
+import { z } from "zod"
+export type { BaseTscircuitUnit } from "format-si-unit"
+
+const STRICT_NUMERIC_RE = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/
+
+const RKM_SI_PREFIX_RE =
+  /^([+-]?\d*)([fpnuµμmkKMGT])(\d+)\s*(Ω|ohms?|Ohm|F|H|V|A|Hz|s|g|m)?$/
+
+const RKM_UNITY_RADIX_RE = /^([+-]?\d*)([RrΩVvFfHhAa])(\d+)$/
+
+const TRAILING_OHM_R_RE = /^([+-]?(?:\d+(?:\.\d*)?|\.\d+))\s*[Rr]$/
+
+const SPICE_MEG_RE =
+  /^([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*meg(ohms?|Ω|hz|v|a|f|h)?$/i
+
+const UNITY_RADIX_UNIT_MAP: Record<string, string> = {
+  r: "Ω",
+  R: "Ω",
+  Ω: "Ω",
+  v: "V",
+  V: "V",
+  f: "F",
+  F: "F",
+  h: "H",
+  H: "H",
+  a: "A",
+  A: "A",
+}
+
+const SPICE_SUFFIX_MAP: Record<string, string> = {
+  ohm: "ohm",
+  ohms: "ohm",
+  Ω: "Ω",
+  hz: "Hz",
+  v: "V",
+  a: "A",
+  f: "F",
+  h: "H",
+}
+
+function normalizeElectronicUnitInput(raw: string): string {
+  const trimmed = raw.trim()
+  if (trimmed === "") return raw
+
+  const spiceMatch = trimmed.match(SPICE_MEG_RE)
+  if (spiceMatch) {
+    const num = spiceMatch[1]!
+    const rawSuffix = spiceMatch[2]
+    const canonicalSuffix = rawSuffix
+      ? (SPICE_SUFFIX_MAP[rawSuffix.toLowerCase()] ?? rawSuffix)
+      : ""
+    return `${num}M${canonicalSuffix}`
+  }
+
+  const unityRadixMatch = trimmed.match(RKM_UNITY_RADIX_RE)
+  if (unityRadixMatch) {
+    const rawInt = unityRadixMatch[1]!
+    const radixChar = unityRadixMatch[2]!
+    const frac = unityRadixMatch[3]!
+    const intPart =
+      rawInt === "" || rawInt === "+" ? "0" : rawInt === "-" ? "-0" : rawInt
+    const canonicalUnit = UNITY_RADIX_UNIT_MAP[radixChar]!
+    return `${intPart}.${frac}${canonicalUnit}`
+  }
+
+  const rkmPrefixMatch = trimmed.match(RKM_SI_PREFIX_RE)
+  if (rkmPrefixMatch) {
+    const rawInt = rkmPrefixMatch[1]!
+    const prefix = rkmPrefixMatch[2]!
+    const frac = rkmPrefixMatch[3]!
+    const trailingUnit = rkmPrefixMatch[4] ?? ""
+    const intPart =
+      rawInt === "" || rawInt === "+" ? "0" : rawInt === "-" ? "-0" : rawInt
+    return `${intPart}.${frac}${prefix}${trailingUnit}`
+  }
+
+  const trailingRMatch = trimmed.match(TRAILING_OHM_R_RE)
+  if (trailingRMatch) {
+    return `${trailingRMatch[1]}Ω`
+  }
+
+  return trimmed
+}
+
+function assertNoUnparsedNumericPortion(normalized: string): void {
+  if (STRICT_NUMERIC_RE.test(normalized)) return
+  const reversed = normalized.split("").reverse().join("")
+  const unitReversed = reversed.match(/[^\d\s]+/)?.[0]
+  if (!unitReversed) return
+  const numberPart = normalized.slice(0, -unitReversed.length).trim()
+  if (!STRICT_NUMERIC_RE.test(numberPart)) {
+    throw new Error(`Could not parse numeric value from "${normalized}"`)
+  }
+}
+
+export function parseAndConvertSiUnit(
+  v: {
+    x: string | number
+    y: string | number
+  },
+  unitOfValue?: BaseTscircuitUnit,
+): {
+  parsedUnit: string | null
+  unitOfValue: BaseTscircuitUnit | null
+  value: { x: number; y: number } | null
+}
+export function parseAndConvertSiUnit(
+  v: string | number | undefined | null,
+  unitOfValue?: BaseTscircuitUnit,
+): {
+  parsedUnit: string | null
+  unitOfValue: BaseTscircuitUnit | null
+  value: number | null
+}
+export function parseAndConvertSiUnit(
+  v:
+    | string
+    | number
+    | undefined
+    | null
+    | { x: string | number; y: string | number },
+  unitOfValue?: BaseTscircuitUnit,
+): {
+  parsedUnit: string | null
+  unitOfValue: BaseTscircuitUnit | null
+  value: null | number | { x: number; y: number }
+} {
+  if (typeof v === "object" && v !== null && "x" in v && "y" in v) {
+    const xRes = parseAndConvertSiUnit(v.x, unitOfValue)
+    const yRes = parseAndConvertSiUnit(v.y, unitOfValue)
+    if (xRes.value === null || yRes.value === null) {
+      return { parsedUnit: null, unitOfValue: null, value: null }
+    }
+    return {
+      parsedUnit: xRes.parsedUnit,
+      unitOfValue: xRes.unitOfValue,
+      value: { x: xRes.value, y: yRes.value },
+    }
+  }
+  if (typeof v === "string" && v.trim() !== "") {
+    const normalized = normalizeElectronicUnitInput(v)
+    assertNoUnparsedNumericPortion(normalized)
+    return upstreamParseAndConvertSiUnit(normalized, unitOfValue)
+  }
+  return upstreamParseAndConvertSiUnit(v, unitOfValue)
+}
 
 /**
  * Millimeters on the printed sheet per Circuit JSON schematic drawing unit.
@@ -78,39 +222,62 @@ export const DEFAULT_SCHEMATIC_LENGTH_UNIT: SchematicLengthUnit =
 //   | `${number}${SIPrefix}${UnitOrAbbreviation}`
 //   | `${number} ${SIPrefix}${UnitOrAbbreviation}`
 
-// TODO lots of validation to make sure the unit is valid etc.
-export const resistance = z
-  .string()
-  .or(z.number())
-  .transform((v) => parseAndConvertSiUnit(v, "Ω").value!)
+function createSiUnitSchema(
+  expectedUnit: BaseTscircuitUnit | undefined,
+  unitDescription: string,
+  postTransform?: (val: number) => number,
+) {
+  return z
+    .string()
+    .or(z.number())
+    .transform((v, context) => {
+      if (typeof v === "number") {
+        if (Number.isFinite(v)) {
+          return postTransform ? postTransform(v) : v
+        }
+        context.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `Expected a finite ${unitDescription} value`,
+        })
+        return z.NEVER
+      }
 
-export const capacitance = z
-  .string()
-  .or(z.number())
-  .transform((v) => parseAndConvertSiUnit(v, "F").value!)
-  .transform((value) => {
-    return Number.parseFloat(value.toPrecision(12)) // Round to 12 significant digits
-  })
+      try {
+        const { value, unitOfValue } = parseAndConvertSiUnit(v, expectedUnit)
+        if (
+          value !== null &&
+          Number.isFinite(value) &&
+          (expectedUnit === undefined ||
+            unitOfValue === null ||
+            unitOfValue === expectedUnit)
+        ) {
+          return postTransform ? postTransform(value) : value
+        }
+      } catch {
+        // Report unparseable strings as schema validation issues rather than throwing.
+      }
 
-export const inductance = z
-  .string()
-  .or(z.number())
-  .transform((v) => parseAndConvertSiUnit(v, "H").value!)
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `Expected a valid ${unitDescription} value, received "${v}"`,
+      })
+      return z.NEVER
+    })
+}
 
-export const voltage = z
-  .string()
-  .or(z.number())
-  .transform((v) => parseAndConvertSiUnit(v, "V").value!)
+export const resistance = createSiUnitSchema("Ω", "resistance")
 
-export const length = z
-  .string()
-  .or(z.number())
-  .transform((v) => parseAndConvertSiUnit(v).value!)
+export const capacitance = createSiUnitSchema("F", "capacitance", (value) =>
+  Number.parseFloat(value.toPrecision(12)),
+)
 
-export const frequency = z
-  .string()
-  .or(z.number())
-  .transform((v) => parseAndConvertSiUnit(v, "Hz").value!)
+export const inductance = createSiUnitSchema("H", "inductance")
+
+export const voltage = createSiUnitSchema("V", "voltage")
+
+export const length = createSiUnitSchema("mm", "length")
+
+export const frequency = createSiUnitSchema("Hz", "frequency")
 
 /**
  * Length in meters
@@ -120,10 +287,7 @@ export type Distance = number
 
 export const distance = length
 
-export const current = z
-  .string()
-  .or(z.number())
-  .transform((v) => parseAndConvertSiUnit(v, "A").value!)
+export const current = createSiUnitSchema("A", "current")
 
 export const duration_ms = z
   .string()
