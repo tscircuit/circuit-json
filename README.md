@@ -5173,6 +5173,11 @@ interface SimulationPcbTransientChannelSimulation {
   bit_rate_bps: number
   duration_ms?: number
   allow_unrouted_traces: boolean
+  /** Lateral distance in millimeters from the simulated traces within which
+   * copper is included in the coupled model. When omitted, the simulator uses
+   * its default. */
+
+  nearby_copper_distance?: Distance
   /**
    * Drive pattern for aggressors. Aggressors are output-capable pins coupled to
    * the simulation's channels, excluding the driver pins of all channels in

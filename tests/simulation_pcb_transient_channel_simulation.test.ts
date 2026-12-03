@@ -5,13 +5,14 @@ import {
   simulation_pcb_transient_channel_simulation,
 } from "../src"
 
+const simulation: SimulationPcbTransientChannelSimulation = {
+  type: "simulation_pcb_transient_channel_simulation",
+  simulation_pcb_transient_channel_simulation_id: "run_1",
+  bit_rate_bps: 50e6,
+  allow_unrouted_traces: false,
+}
+
 test("channel simulations preserve optional aggressor controls", () => {
-  const simulation: SimulationPcbTransientChannelSimulation = {
-    type: "simulation_pcb_transient_channel_simulation",
-    simulation_pcb_transient_channel_simulation_id: "run_1",
-    bit_rate_bps: 50e6,
-    allow_unrouted_traces: false,
-  }
   expect(
     simulation_pcb_transient_channel_simulation.parse(simulation),
   ).toStrictEqual(simulation)
@@ -32,3 +33,29 @@ test("channel simulations preserve optional aggressor controls", () => {
     }).success,
   ).toBe(false)
 })
+
+test("channel simulations parse optional nearby copper distances in millimeters", () => {
+  expect(any_circuit_element.parse(simulation)).not.toHaveProperty(
+    "nearby_copper_distance",
+  )
+  const expected = { ...simulation, nearby_copper_distance: 0.5 }
+  expect(any_circuit_element.parse(expected)).toStrictEqual(expected)
+  expect(
+    any_circuit_element.parse({
+      ...simulation,
+      nearby_copper_distance: "500um",
+    }),
+  ).toStrictEqual(expected)
+})
+
+test.each([[0], [-1], [Infinity], [NaN]])(
+  "channel simulations reject nearby copper distance %p",
+  (nearby_copper_distance) => {
+    expect(
+      simulation_pcb_transient_channel_simulation.safeParse({
+        ...simulation,
+        nearby_copper_distance,
+      }).success,
+    ).toBe(false)
+  },
+)
