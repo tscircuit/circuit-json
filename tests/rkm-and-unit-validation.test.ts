@@ -62,3 +62,9 @@ test("rejects unparseable, trailing-garbage, non-finite, and mismatched unit val
   expect(capacitance.safeParse("10kΩ").success).toBe(false)
   expect(voltage.safeParse("4.7uF").success).toBe(false)
 })
+
+test("lowercase f in RKM is the femto prefix; only uppercase F is a farad radix", () => {
+  expect(capacitance.parse("4f7")).toBeCloseTo(4.7e-15, 27)
+  expect(capacitance.parse("2f2")).toBeCloseTo(2.2e-15, 27)
+  expect(capacitance.parse("2F2")).toBeCloseTo(2.2, 12)
+})
