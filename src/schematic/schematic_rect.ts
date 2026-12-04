@@ -23,6 +23,8 @@ export interface SchematicRect {
   rotation: number
   stroke_width?: number | null
   color: string
+  /** Background rectangles are painted behind wires. Omit to use the normal primitive order. */
+  layer?: "background" | "foreground"
   is_filled: boolean
   fill_color?: string
   is_dashed: boolean
@@ -43,6 +45,7 @@ export const schematic_rect = z
     rotation: rotation.default(0),
     stroke_width: distance.nullable().optional(),
     color: z.string().default("#000000"),
+    layer: z.enum(["background", "foreground"]).optional(),
     is_filled: z.boolean().default(false),
     fill_color: z.string().optional(),
     is_dashed: z.boolean().default(false),
