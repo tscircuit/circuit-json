@@ -231,6 +231,7 @@ export const any_circuit_element = z.union([
   sim.simulation_ac_sweep_current_graph,
   sim.simulation_parameter_sweep,
   sim.simulation_switch,
+  sim.simulation_potentiometer,
   sim.simulation_voltage_probe,
   sim.simulation_current_probe,
   sim.simulation_oscilloscope_trace,
