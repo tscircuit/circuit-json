@@ -82,6 +82,24 @@ test("schematic_rect assigns defaults", () => {
   expect(rect.rotation).toBe(0)
   expect(rect.is_filled).toBe(false)
   expect(rect.is_dashed).toBe(false)
+  expect(rect).not.toHaveProperty("layer")
+})
+
+test("a schematic rectangle can specify its layer relative to wires", () => {
+  const rect = {
+    type: "schematic_rect",
+    schematic_component_id: "tps2117",
+    center: { x: 0, y: 0 },
+    width: 4,
+    height: 2,
+  }
+
+  for (const layer of ["background", "foreground"]) {
+    expect(schematic_rect.parse({ ...rect, layer })).toMatchObject({ layer })
+  }
+  expect(schematic_rect.safeParse({ ...rect, layer: "top" }).success).toBe(
+    false,
+  )
 })
 
 test("schematic_circle assigns defaults", () => {

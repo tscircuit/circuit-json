@@ -7,6 +7,22 @@ const baseSchematicPort = {
   center: { x: 0, y: 0 },
 }
 
+test("a grouped pin number is display text alongside the electrical pin", () => {
+  const port = schematic_port.parse({
+    ...baseSchematicPort,
+    schematic_port_id: "tps2117_vout",
+    pin_number: 2,
+    display_pin_number: "2,7",
+    display_pin_label: "VOUT",
+  })
+
+  expect(port).toMatchObject({
+    pin_number: 2,
+    display_pin_number: "2,7",
+    display_pin_label: "VOUT",
+  })
+})
+
 test("schematic ports can identify internal circuit port roles", () => {
   const internalCircuitPort = schematic_port.parse({
     ...baseSchematicPort,

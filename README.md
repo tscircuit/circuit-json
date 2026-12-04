@@ -4387,6 +4387,8 @@ interface SchematicPort {
   side_of_component?: "top" | "bottom" | "left" | "right"
   true_ccw_index?: number
   pin_number?: number
+  /** Pin-number text to draw, e.g. "2,7" for a shared terminal. Defaults to pin_number. */
+  display_pin_number?: string
   display_pin_label?: string
   /** Ordered parts of the pin label with per-part styling.
    * For example, `A~{BC}D` is represented as `A`, overlined `BC`, then `D`.
@@ -4424,6 +4426,8 @@ interface SchematicRect {
   rotation: number
   stroke_width?: number | null
   color: string
+  /** Background rectangles are painted behind wires. Omit to use the normal primitive order. */
+  layer?: "background" | "foreground"
   is_filled: boolean
   fill_color?: string
   is_dashed: boolean

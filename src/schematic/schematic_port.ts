@@ -27,6 +27,8 @@ export interface SchematicPort {
   side_of_component?: "top" | "bottom" | "left" | "right"
   true_ccw_index?: number
   pin_number?: number
+  /** Pin-number text to draw, e.g. "2,7" for a shared terminal. Defaults to pin_number. */
+  display_pin_number?: string
   display_pin_label?: string
   /**
    * Ordered parts of the pin label with per-part styling.
@@ -60,6 +62,7 @@ export const schematic_port = z
     side_of_component: z.enum(["top", "bottom", "left", "right"]).optional(),
     true_ccw_index: z.number().optional(),
     pin_number: z.number().optional(),
+    display_pin_number: z.string().optional(),
     display_pin_label: z.string().optional(),
     display_pin_label_text_parts: z
       .array(schematic_text_part)
