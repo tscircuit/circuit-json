@@ -128,6 +128,7 @@ https://github.com/user-attachments/assets/2f28b7ba-689e-4d80-85b2-5bdef84b41f8
     - [PcbBusRoutingConstraintError](#pcbbusroutingconstrainterror)
     - [PcbBusRoutingConstraintWarning](#pcbbusroutingconstraintwarning)
     - [PcbComponent](#pcbcomponent)
+    - [PcbComponentCourtyardSizeWarning](#pcbcomponentcourtyardsizewarning)
     - [PcbComponentInvalidLayerError](#pcbcomponentinvalidlayererror)
     - [PcbComponentMissingCourtyardWarning](#pcbcomponentmissingcourtyardwarning)
     - [PcbComponentNotOnBoardEdgeError](#pcbcomponentnotonboardedgeerror)
@@ -1918,12 +1919,37 @@ type PcbBusRoutingConstraintWarning = WithWarningContext<WarningRule>
 
 [Source](https://github.com/tscircuit/circuit-json/blob/main/src/pcb/pcb_component.ts)
 
+`body_outline?: Point[]` stores the physical body envelope independently of copper bounds.
+Points are placed in right-handed board-world mm (+X right, +Y top), including rotation
+and layer reflection. Use manufacturer maximum dimensions and omit the outline when
+unknown; a courtyard or pad bounding box cannot establish these dimensions.
+
 ```typescript
 interface PcbComponentMetadata {
   kicad_footprint?: KicadFootprintMetadata
 }
 
 type SupplierPin1LocationMap = Partial<Record<SupplierName, PcbPin1Location>>
+```
+
+### PcbComponentCourtyardSizeWarning
+
+[Source](https://github.com/tscircuit/circuit-json/blob/main/src/pcb/pcb_component_courtyard_size_warning.ts)
+
+A declared physical component body extends outside its same-side courtyard.
+
+```typescript
+interface PcbComponentCourtyardSizeWarning {
+  type: "pcb_component_courtyard_size_warning"
+  pcb_component_courtyard_size_warning_id: string
+  warning_type: "pcb_component_courtyard_size_warning"
+  message: string
+  pcb_component_id: string
+  source_component_id?: string
+  subcircuit_id?: string
+  /** Physical body area outside the courtyard union, in square millimetres. */
+  outside_area_mm2: number
+}
 ```
 
 ### PcbComponentInvalidLayerError

@@ -39,6 +39,13 @@ export const pcb_component = z
     source_component_id: z.string(),
     center: point,
     footprint_origin: point.optional(),
+    body_outline: z
+      .array(point)
+      .min(3)
+      .optional()
+      .describe(
+        "Physical component body envelope in right-handed board-world coordinates: mm, +X right, +Y top, +Z above. Use manufacturer maximum dimensions; this is not a copper or courtyard outline. Omit when unknown.",
+      ),
     layer: layer_ref,
     rotation: rotation,
     display_offset_x: z
@@ -116,6 +123,12 @@ export interface PcbComponent {
    * of the axis-aligned copper bounding-box center and placement anchors.
    */
   footprint_origin?: Point
+  /**
+   * Physical body envelope as board-world points (mm, +X right, +Y top,
+   * right-handed). It follows placement, rotation and layer reflection.
+   * Prefer manufacturer maximum dimensions; omit when unknown.
+   */
+  body_outline?: Point[]
   layer: LayerRef
   rotation: Rotation
   display_offset_x?: string
