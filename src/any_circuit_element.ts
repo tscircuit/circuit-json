@@ -200,6 +200,7 @@ export const any_circuit_element = z.union([
   cad.cad_explosion_stage,
   cad.cad_explosion_move,
   cad.cad_cable,
+  cad.cad_cable_branch,
   cad.cad_cable_wire,
   cad.cad_reference_surface,
   cad.cad_sticker,
