@@ -9,6 +9,7 @@ export const source_simple_pin_header = source_component_base.extend({
   ftype: z.literal("simple_pin_header"),
   pin_count: z.number(),
   gender: z.enum(["male", "female"]).optional().default("male"),
+  is_right_angle: z.boolean().optional(),
 })
 
 export type SourceSimplePinHeaderInput = z.input<
@@ -20,6 +21,7 @@ export interface SourceSimplePinHeader extends SourceComponentBase {
   ftype: "simple_pin_header"
   pin_count: number
   gender: "male" | "female"
+  is_right_angle?: boolean
 }
 
 expectTypesMatch<SourceSimplePinHeader, InferredSourceSimplePinHeader>(true)
