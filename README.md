@@ -42,6 +42,7 @@ https://github.com/user-attachments/assets/2f28b7ba-689e-4d80-85b2-5bdef84b41f8
 <!-- toc:start -->
 
 - [Circuit JSON Specification `circuit-json`](#circuit-json-specification-circuit-json)
+
   - [Things You Can Do With Circuit JSON](#things-you-can-do-with-circuit-json)
   - [Typescript Usage](#typescript-usage)
 
@@ -61,6 +62,7 @@ https://github.com/user-attachments/assets/2f28b7ba-689e-4d80-85b2-5bdef84b41f8
     - [SourceI2cMisconfiguredError](#sourcei2cmisconfigurederror)
     - [SourceInterconnect](#sourceinterconnect)
     - [SourceInvalidComponentPropertyError](#sourceinvalidcomponentpropertyerror)
+    - [SourceLaserEngravingText](#sourcelaserengravingtext)
     - [SourceManuallyPlacedVia](#sourcemanuallyplacedvia)
     - [SourceMissingManufacturerPartNumberWarning](#sourcemissingmanufacturerpartnumberwarning)
     - [SourceMissingPropertyError](#sourcemissingpropertyerror)
@@ -106,6 +108,7 @@ https://github.com/user-attachments/assets/2f28b7ba-689e-4d80-85b2-5bdef84b41f8
     - [SourceSimpleTransistor](#sourcesimpletransistor)
     - [SourceSimpleVoltageProbe](#sourcesimplevoltageprobe)
     - [SourceSimpleVoltageSource](#sourcesimplevoltagesource)
+    - [SourceSticker](#sourcesticker)
     - [SourceSubassembly](#sourcesubassembly)
     - [SourceTrace](#sourcetrace)
     - [SourceTraceNotConnectedError](#sourcetracenotconnectederror)
@@ -114,11 +117,16 @@ https://github.com/user-attachments/assets/2f28b7ba-689e-4d80-85b2-5bdef84b41f8
   - [CAD Components](#cad-components)
     - [CadAssemblyBomItem](#cadassemblybomitem)
     - [CadCable](#cadcable)
+    - [CadCableWire](#cadcablewire)
     - [CadCollisionError](#cadcollisionerror)
     - [CadComponent](#cadcomponent)
+    - [CadExplosionCollisionCheckWarning](#cadexplosioncollisioncheckwarning)
+    - [CadExplosionCollisionError](#cadexplosioncollisionerror)
     - [CadExplosionMove](#cadexplosionmove)
     - [CadExplosionStage](#cadexplosionstage)
+    - [CadLaserEngravingText](#cadlaserengravingtext)
     - [CadReferenceSurface](#cadreferencesurface)
+    - [CadSticker](#cadsticker)
   - [PCB Elements](#pcb-elements)
     - [PcbAutoroutingError](#pcbautoroutingerror)
     - [PcbBend](#pcbbend)
@@ -135,6 +143,7 @@ https://github.com/user-attachments/assets/2f28b7ba-689e-4d80-85b2-5bdef84b41f8
     - [PcbComponentOutsideBoardError](#pcbcomponentoutsideboarderror)
     - [PcbConnectorNotInAccessibleOrientationWarning](#pcbconnectornotinaccessibleorientationwarning)
     - [PcbCopperPour](#pcbcopperpour)
+    - [PcbCopperPourIsolatedWarning](#pcbcopperpourisolatedwarning)
     - [PcbCopperText](#pcbcoppertext)
     - [PcbCourtyardCircle](#pcbcourtyardcircle)
     - [PcbCourtyardOutline](#pcbcourtyardoutline)
@@ -272,6 +281,7 @@ https://github.com/user-attachments/assets/2f28b7ba-689e-4d80-85b2-5bdef84b41f8
     - [SimulationVoltageSource](#simulationvoltagesource)
   - [Drawing Elements](#drawing-elements)
     - [DrawingAssemblyStage](#drawingassemblystage)
+    - [DrawingBalloon](#drawingballoon)
     - [DrawingDimensionLine](#drawingdimensionline)
     - [DrawingExplosionView](#drawingexplosionview)
     - [DrawingPage](#drawingpage)
@@ -279,6 +289,9 @@ https://github.com/user-attachments/assets/2f28b7ba-689e-4d80-85b2-5bdef84b41f8
     - [DrawingPageTitleBlock](#drawingpagetitleblock)
     - [DrawingPartLabel](#drawingpartlabel)
     - [DrawingPartView](#drawingpartview)
+    - [DrawingTable](#drawingtable)
+    - [DrawingTableCell](#drawingtablecell)
+    - [DrawingWiringHarnessView](#drawingwiringharnessview)
   - [System Block Elements](#system-block-elements)
     - [SystemBlockComponent](#systemblockcomponent)
     - [SystemBlockConnection](#systemblockconnection)
@@ -305,7 +318,9 @@ const resistor: SourceSimpleResistor = simple_source_resistor.parse({
 console.log(resistor.resistance) // 1000
 
 // This is the common way to parse/transform any element
-any_circuit_element.parse({/* ... */})
+any_circuit_element.parse({
+  /* ... */
+})
 ```
 
 ## Base Units
@@ -587,6 +602,7 @@ interface SourceDatasheet {
  * Contains details about the failure and prevents the component from being rendered. */
 interface SourceFailedToCreateComponentError extends BaseCircuitJsonError {
   type: "source_failed_to_create_component_error"
+  schematic_length_unit?: SchematicLengthUnit
   source_failed_to_create_component_error_id: string
   error_type: "source_failed_to_create_component_error"
   component_name?: string
@@ -607,6 +623,8 @@ interface SourceFailedToCreateComponentError extends BaseCircuitJsonError {
 
 [Source](https://github.com/tscircuit/circuit-json/blob/main/src/source/source_group.ts)
 
+Default unit for writing new schematic geometry in this subcircuit.
+
 ```typescript
 interface SourceGroup {
   type: "source_group"
@@ -615,6 +633,8 @@ interface SourceGroup {
   parent_subcircuit_id?: string
   parent_source_group_id?: string
   is_subcircuit?: boolean
+  /** Default unit for writing new schematic geometry in this subcircuit. */
+  default_schematic_length_unit?: SchematicLengthUnit
   show_as_schematic_box?: boolean
   name?: string
   was_automatically_named?: boolean
@@ -667,6 +687,26 @@ interface SourceInvalidComponentPropertyError extends BaseCircuitJsonError {
   expected_format?: string
   subcircuit_id?: string
   error_type: "source_invalid_component_property_error"
+}
+```
+
+### SourceLaserEngravingText
+
+[Source](https://github.com/tscircuit/circuit-json/blob/main/src/source/source_laser_engraving_text.ts)
+
+```typescript
+/** A manufacturing step that laser engraves text onto an assembly part. It
+ * records what is engraved and how: the part, the text and the depth of
+ * material removed in mm. engraving_depth adds no default when omitted. Where
+ * the text sits in 3D is in the cad_laser_engraving_text that links to it. */
+interface SourceLaserEngravingText {
+  type: "source_laser_engraving_text"
+  source_laser_engraving_text_id: string
+  source_component_id: string
+  name?: string
+  text: string
+  engraving_depth?: number
+  subcircuit_id?: string
 }
 ```
 
@@ -1040,10 +1080,8 @@ interface SourceRefdesConventionWarning {
 [Source](https://github.com/tscircuit/circuit-json/blob/main/src/source/source_runtime_error.ts)
 
 ```typescript
-interface SourceRuntimeError extends Pick<
-  BaseCircuitJsonError,
-  "message" | "error_type"
-> {
+interface SourceRuntimeError
+  extends Pick<BaseCircuitJsonError, "message" | "error_type"> {
   type: "source_runtime_error"
   source_runtime_error_id: string
   error_type: "source_runtime_error"
@@ -1453,6 +1491,18 @@ interface SourceSimpleVoltageSource extends SourceComponentBase {
 }
 ```
 
+### SourceSticker
+
+[Source](https://github.com/tscircuit/circuit-json/blob/main/src/source/source_sticker.ts)
+
+```typescript
+/** Defines an adhesive sticker in an assembly. Its placement and appearance
+ * are carried by cad_sticker. */
+interface SourceSticker extends SourceComponentBase {
+  ftype: "sticker"
+}
+```
+
 ### SourceSubassembly
 
 [Source](https://github.com/tscircuit/circuit-json/blob/main/src/source/source_subassembly.ts)
@@ -1575,6 +1625,8 @@ interface CadAssemblyBomItem {
 
 [Source](https://github.com/tscircuit/circuit-json/blob/main/src/cad/cad_cable.ts)
 
+Manufactured length between the connector wire exits, mm. Not the path length.
+
 ```typescript
 /** Resolved cable geometry in circuit-world XYZ, mm, +Z up. Path samples are
  * points; first and last are wire exits. Optional pin 1 positions are absolute
@@ -1591,7 +1643,39 @@ interface CadCable {
   from_connector_pin1_position?: Point3
   to_connector_pin1_position?: Point3
   cableprinter_string: string
+  /** Manufactured length between the connector wire exits, mm. Not the path length. */
+  nominal_length?: number
+  /** Symmetric plus/minus tolerance on nominal_length, mm. Requires nominal_length. */
+  length_tolerance?: number
+  /** Designators of the cable's own connectors, e.g. "H1"/"H2". */
+  from_connector_name?: string
+  to_connector_name?: string
   path: Point3[]
+}
+```
+
+### CadCableWire
+
+[Source](https://github.com/tscircuit/circuit-json/blob/main/src/cad/cad_cable_wire.ts)
+
+One conductor of a cable. Unlisted connector cavities are unpopulated.
+
+```typescript
+/** One conductor of a cable. Unlisted connector cavities are unpopulated. */
+interface CadCableWire {
+  type: "cad_cable_wire"
+  cad_cable_wire_id: string
+  cad_cable_id: string
+  /** 1-based contact position on the cable's from-end connector. */
+  from_pin_number: number
+  /** 1-based contact position on the cable's to-end connector. */
+  to_pin_number: number
+  /** Insulation color name as it should read on a drawing, e.g. "black" or "red/white". */
+  color?: string
+  /** Conductor size, American Wire Gauge. */
+  wire_awg?: number
+  /** Optional signal or conductor name, e.g. "A+". */
+  name?: string
 }
 ```
 
@@ -1666,6 +1750,47 @@ interface CadComponent {
 }
 ```
 
+### CadExplosionCollisionCheckWarning
+
+[Source](https://github.com/tscircuit/circuit-json/blob/main/src/cad/cad_explosion_collision_check_warning.ts)
+
+```typescript
+interface CadExplosionCollisionCheckWarning extends BaseCircuitJsonError {
+  type: "cad_explosion_collision_check_warning"
+  cad_explosion_collision_check_warning_id: string
+  error_type: "cad_explosion_collision_check_warning"
+  cad_explosion_stage_ids: string[]
+  cad_component_ids: string[]
+  pcb_board_ids: string[]
+  reason: "unsupported_geometry" | "invalid_geometry" | "collision_check_failed"
+}
+```
+
+### CadExplosionCollisionError
+
+[Source](https://github.com/tscircuit/circuit-json/blob/main/src/cad/cad_explosion_collision_error.ts)
+
+Newly swept obstacle volume in mm³, excluding the move's initial solid.
+
+```typescript
+interface CadExplosionCollisionError extends BaseCircuitJsonError {
+  type: "cad_explosion_collision_error"
+  cad_explosion_collision_error_id: string
+  error_type: "cad_explosion_collision_error"
+  cad_explosion_stage_id: string
+  cad_explosion_move_id: string
+  moving_cad_component_id: string
+  obstacle: CadExplosionCollisionObstacle
+  source_component_ids: string[]
+  /** Newly swept obstacle volume in mm³, excluding the move's initial solid. */
+  swept_intersection_volume_mm3: number
+}
+
+type CadExplosionCollisionObstacle =
+  | { type: "cad_component"; cad_component_id: string }
+  | { type: "pcb_board"; pcb_board_id: string }
+```
+
 ### CadExplosionMove
 
 [Source](https://github.com/tscircuit/circuit-json/blob/main/src/cad/cad_explosion_move.ts)
@@ -1701,6 +1826,38 @@ interface CadExplosionStage {
 }
 ```
 
+### CadLaserEngravingText
+
+[Source](https://github.com/tscircuit/circuit-json/blob/main/src/cad/cad_laser_engraving_text.ts)
+
+```typescript
+/** The 3D geometry of text laser engraved onto one surface of a part, in
+ * right-handed circuit world: +X right, +Y top, +Z above. anchor_position is
+ * an absolute point in mm; normal_direction and x_axis_direction are
+ * dimensionless, perpendicular unit directions, within 1e-6 numerical
+ * tolerance. The text lies in the plane through anchor_position perpendicular
+ * to normal_direction, reads along x_axis_direction, and its up direction is
+ * normal_direction cross x_axis_direction. font_size is the text height in mm.
+ * color adds no default when omitted. */
+interface CadLaserEngravingText {
+  type: "cad_laser_engraving_text"
+  cad_laser_engraving_text_id: string
+  source_laser_engraving_text_id: string
+  source_component_id: string
+  cad_component_id?: string
+  cad_reference_surface_id?: string
+  text: string
+  font: "tscircuit2024"
+  font_size: number
+  anchor_position: Point3
+  anchor_alignment: NinePointAnchor
+  normal_direction: Point3
+  x_axis_direction: Point3
+  color?: string
+  subcircuit_id?: string
+}
+```
+
 ### CadReferenceSurface
 
 [Source](https://github.com/tscircuit/circuit-json/blob/main/src/cad/cad_reference_surface.ts)
@@ -1723,6 +1880,46 @@ interface CadReferenceSurface {
   x_axis: Point3
   width?: number
   height?: number
+  subcircuit_id?: string
+}
+```
+
+### CadSticker
+
+[Source](https://github.com/tscircuit/circuit-json/blob/main/src/cad/cad_sticker.ts)
+
+The sticker's own source component: name and BOM identity.
+
+```typescript
+/** An adhesive sticker in right-handed circuit world: +X right, +Y top, +Z
+ * above. Center, width, height and thickness are mm. normal_direction and
+ * x_axis_direction are dimensionless, perpendicular unit directions, within
+ * 1e-6 numerical tolerance. Seen from outside, looking against
+ * normal_direction, the artwork reads left to right along x_axis_direction
+ * with its top toward normal_direction cross x_axis_direction. */
+interface CadSticker {
+  type: "cad_sticker"
+  cad_sticker_id: string
+  /** The sticker's own source component: name and BOM identity. */
+  source_component_id: string
+  /** The part whose surface carries the sticker; the sticker moves with it. */
+  applied_to_source_component_id?: string
+  /** Center of the adhesive face, on the surface the sticker is applied to. */
+  center: Point3
+  /** Direction the printed face points, away from the surface. */
+  normal_direction: Point3
+  /** The artwork's left-to-right direction, including rotation on the surface. */
+  x_axis_direction: Point3
+  width: number
+  height: number
+  /** Rounds the corners and cuts the artwork to that outline; square when omitted. */
+  corner_radius?: number
+  /** Includes adhesive; measured along normal_direction. Unspecified when omitted. */
+  thickness?: number
+  /** Printed artwork stretched to width by height; omitted when unprinted. */
+  image_asset?: Asset
+  /** Sticker material color, seen where the artwork is transparent or absent. */
+  background_color?: string
   subcircuit_id?: string
 }
 ```
@@ -1864,47 +2061,48 @@ type PcbBusRoutingConstraintError =
   WithErrorContext<PcbBusRoutingConstraintViolation>
 
 /** Rule-specific routing measurements. Lengths and centreline spacing are mm; impedance is ohms. */ type PcbBusRoutingConstraintViolation =
-  | {
-      routing_rule: "length_skew"
-      actual_length_skew: number
-      maximum_length_skew: number
-    }
-  | {
-      routing_rule: "min_length"
-      actual_trace_length: number
-      minimum_trace_length: number
-    }
-  | {
-      routing_rule: "max_length"
-      actual_trace_length: number
-      maximum_trace_length: number
-    }
-  | {
-      routing_rule: "target_length"
-      actual_trace_length: number
-      target_trace_length: number
-      length_tolerance: number
-    }
-  | {
-      routing_rule: "pcb_trace_spacing"
-      other_pcb_trace_id: string
-      other_source_trace_id?: string
-      actual_centerline_spacing: number
-      minimum_centerline_spacing: number
-    }
-  | {
-      routing_rule: "pcb_spacing_to_other_signals"
-      other_pcb_trace_id: string
-      other_source_trace_id?: string
-      actual_centerline_spacing: number
-      minimum_centerline_spacing: number
-    }
-  | {
-      routing_rule: "impedance_target"
-      target_impedance: number
-      minimum_impedance?: number
-      maximum_impedance?: number
-    }
+
+    | {
+        routing_rule: "length_skew"
+        actual_length_skew: number
+        maximum_length_skew: number
+      }
+    | {
+        routing_rule: "min_length"
+        actual_trace_length: number
+        minimum_trace_length: number
+      }
+    | {
+        routing_rule: "max_length"
+        actual_trace_length: number
+        maximum_trace_length: number
+      }
+    | {
+        routing_rule: "target_length"
+        actual_trace_length: number
+        target_trace_length: number
+        length_tolerance: number
+      }
+    | {
+        routing_rule: "pcb_trace_spacing"
+        other_pcb_trace_id: string
+        other_source_trace_id?: string
+        actual_centerline_spacing: number
+        minimum_centerline_spacing: number
+      }
+    | {
+        routing_rule: "pcb_spacing_to_other_signals"
+        other_pcb_trace_id: string
+        other_source_trace_id?: string
+        actual_centerline_spacing: number
+        minimum_centerline_spacing: number
+      }
+    | {
+        routing_rule: "impedance_target"
+        target_impedance: number
+        minimum_impedance?: number
+        maximum_impedance?: number
+      }
 ```
 
 ### PcbBusRoutingConstraintWarning
@@ -2076,6 +2274,28 @@ interface PcbCopperPourRect {
   width: Length
   height: Length
   rotation?: Rotation
+}
+```
+
+### PcbCopperPourIsolatedWarning
+
+[Source](https://github.com/tscircuit/circuit-json/blob/main/src/pcb/pcb_copper_pour_isolated_warning.ts)
+
+An isolated copper pour, with its original reference and location.
+
+```typescript
+/** An isolated copper pour, with its original reference and location. */
+interface PcbCopperPourIsolatedWarning {
+  type: "pcb_copper_pour_isolated_warning"
+  pcb_copper_pour_isolated_warning_id: string
+  warning_type: "pcb_copper_pour_isolated_warning"
+  message: string
+  pcb_copper_pour_id: string
+  source_net_id?: string
+  subcircuit_id?: string
+  layer: LayerRef
+  /** Approximate island location in board-world millimeters. */
+  center: Point
 }
 ```
 
@@ -2865,7 +3085,11 @@ interface PcbNoteText {
   text?: string
   anchor_position: Point
   anchor_alignment:
-    "center" | "top_left" | "top_right" | "bottom_left" | "bottom_right"
+    | "center"
+    | "top_left"
+    | "top_right"
+    | "bottom_left"
+    | "bottom_right"
   layer: VisibleLayer
   is_mirrored_from_top_view?: boolean
   color?: string
@@ -3589,7 +3813,9 @@ interface PcbDielectricStackupLayer {
 }
 
 type PcbStackupLayer =
-  PcbSoldermaskStackupLayer | PcbCopperStackupLayer | PcbDielectricStackupLayer
+  | PcbSoldermaskStackupLayer
+  | PcbCopperStackupLayer
+  | PcbDielectricStackupLayer
 ```
 
 ### PcbStiffener
@@ -3688,7 +3914,9 @@ interface PcbTraceRoutePointWire {
 }
 
 type PcbTraceRoutePoint =
-  PcbTraceRoutePointWire | PcbTraceRoutePointVia | PcbTraceRoutePointThroughPad
+  | PcbTraceRoutePointWire
+  | PcbTraceRoutePointVia
+  | PcbTraceRoutePointThroughPad
 ```
 
 ### PcbTraceError
@@ -3969,6 +4197,7 @@ Draws a styled arc on the schematic
 /** Draws a styled arc on the schematic */
 interface SchematicArc {
   type: "schematic_arc"
+  schematic_length_unit?: SchematicLengthUnit
   schematic_arc_id: string
   schematic_sheet_id?: string
   schematic_component_id?: string
@@ -3992,6 +4221,7 @@ interface SchematicArc {
 ```typescript
 interface SchematicBox {
   type: "schematic_box"
+  schematic_length_unit?: SchematicLengthUnit
   schematic_sheet_id?: string
   schematic_component_id?: string
   schematic_symbol_id?: string
@@ -4014,6 +4244,7 @@ Draws a styled circle on the schematic
 /** Draws a styled circle on the schematic */
 interface SchematicCircle {
   type: "schematic_circle"
+  schematic_length_unit?: SchematicLengthUnit
   schematic_circle_id: string
   schematic_sheet_id?: string
   schematic_component_id?: string
@@ -4033,11 +4264,12 @@ interface SchematicCircle {
 
 [Source](https://github.com/tscircuit/circuit-json/blob/main/src/schematic/schematic_component.ts)
 
-Export metadata for generated boxes and builtin symbols without a schematic_symbol.
+Mark this symbol as do not populate, including in schematic-only designs.
 
 ```typescript
 interface SchematicComponent {
   type: "schematic_component"
+  schematic_length_unit?: SchematicLengthUnit
   size: Size
   center: Point
   source_component_id?: string
@@ -4138,10 +4370,13 @@ interface SchematicComponentStylingWarning {
 
 ```typescript
 type SchematicDebugObject =
-  SchematicDebugRect | SchematicDebugLine | SchematicDebugPoint
+  | SchematicDebugRect
+  | SchematicDebugLine
+  | SchematicDebugPoint
 
 interface SchematicDebugRect {
   type: "schematic_debug_object"
+  schematic_length_unit?: SchematicLengthUnit
   label?: string
   shape: "rect"
   center: Point
@@ -4151,6 +4386,7 @@ interface SchematicDebugRect {
 
 interface SchematicDebugLine {
   type: "schematic_debug_object"
+  schematic_length_unit?: SchematicLengthUnit
   label?: string
   shape: "line"
   start: Point
@@ -4160,6 +4396,7 @@ interface SchematicDebugLine {
 
 interface SchematicDebugPoint {
   type: "schematic_debug_object"
+  schematic_length_unit?: SchematicLengthUnit
   label?: string
   shape: "point"
   center: Point
@@ -4182,7 +4419,9 @@ interface SchematicElementOutsideSheetWarning {
   message: string
   schematic_sheet_id: string
   schematic_element_type:
-    "schematic_component" | "schematic_net_label" | "schematic_trace"
+    | "schematic_component"
+    | "schematic_net_label"
+    | "schematic_trace"
   schematic_element_id: string
 }
 ```
@@ -4210,6 +4449,7 @@ References a graphic asset or inline SVG content on a schematic sheet.
 /** References a graphic asset or inline SVG content on a schematic sheet. */
 interface SchematicGraphic {
   type: "schematic_graphic"
+  schematic_length_unit?: SchematicLengthUnit
   schematic_graphic_id: string
   schematic_sheet_id?: string
   /** Optional canonical source asset; at least one graphic source is required. */
@@ -4233,6 +4473,7 @@ Defines a group of components on the schematic
 /** Defines a group of components on the schematic */
 interface SchematicGroup {
   type: "schematic_group"
+  schematic_length_unit?: SchematicLengthUnit
   schematic_group_id: string
   schematic_sheet_id?: string
   source_group_id: string
@@ -4275,6 +4516,7 @@ Draws a styled line on the schematic
 /** Draws a styled line on the schematic */
 interface SchematicLine {
   type: "schematic_line"
+  schematic_length_unit?: SchematicLengthUnit
   schematic_line_id: string
   schematic_sheet_id?: string
   schematic_component_id?: string
@@ -4332,11 +4574,12 @@ interface SchematicMissingSheetWarning {
 
 [Source](https://github.com/tscircuit/circuit-json/blob/main/src/schematic/schematic_net_label.ts)
 
-Display-only superscript suffix, e.g. "1" in GND¹. Does not change net identity.
+Font size in the label's schematic length unit.
 
 ```typescript
 interface SchematicNetLabel {
   type: "schematic_net_label"
+  schematic_length_unit?: SchematicLengthUnit
   schematic_net_label_id: string
   schematic_sheet_id?: string
   schematic_trace_id?: string
@@ -4366,6 +4609,7 @@ interface SchematicNetLabel {
 ```typescript
 interface SchematicPath {
   type: "schematic_path"
+  schematic_length_unit?: SchematicLengthUnit
   schematic_path_id: string
   schematic_sheet_id?: string
   schematic_component_id?: string
@@ -4391,6 +4635,7 @@ Owner of an expanded subcircuit interface port; component ownership is omitted.
 ```typescript
 interface SchematicPort {
   type: "schematic_port"
+  schematic_length_unit?: SchematicLengthUnit
   schematic_port_id: string
   source_port_id: string
   schematic_sheet_id?: string
@@ -4398,7 +4643,7 @@ interface SchematicPort {
   /** Owner of an expanded subcircuit interface port; component ownership is omitted. */
   schematic_group_id?: string
   /** Point where the port stem meets the group boundary. Like center, this is a
-   * schematic-world point in mm (+X right, +Y up), including group translation.
+   * schematic-world point in this record's unit (+X right, +Y up), including group translation.
    * center remains the externally connectable terminal; facing_direction points
    * out of the group. This field does not create an electrical connection. */
 
@@ -4438,6 +4683,7 @@ Draws a styled rectangle on the schematic
 /** Draws a styled rectangle on the schematic */
 interface SchematicRect {
   type: "schematic_rect"
+  schematic_length_unit?: SchematicLengthUnit
   schematic_rect_id: string
   schematic_sheet_id?: string
   schematic_component_id?: string
@@ -4467,11 +4713,15 @@ Defines a schematic sheet or page that components can be placed on.
 /** Defines a schematic sheet or page that components can be placed on. */
 interface SchematicSheet {
   type: "schematic_sheet"
+  schematic_length_unit?: SchematicLengthUnit
   schematic_sheet_id: string
   name?: string
   sheet_index?: number
   sheet_size?: SchematicSheetSize
+  center?: Point
+  /** Physical paper width in millimeters. */
   sheet_width?: number
+  /** Physical paper height in millimeters. */
   sheet_height?: number
   subcircuit_id?: string
   outline_color?: string
@@ -4520,6 +4770,7 @@ Defines a table on the schematic, useful for displaying data in a structured for
 /** Defines a table on the schematic, useful for displaying data in a structured format. */
 interface SchematicTable {
   type: "schematic_table"
+  schematic_length_unit?: SchematicLengthUnit
   schematic_table_id: string
   schematic_sheet_id?: string
   anchor_position: Point
@@ -4543,6 +4794,7 @@ Defines a cell within a schematic_table
 /** Defines a cell within a schematic_table */
 interface SchematicTableCell {
   type: "schematic_table_cell"
+  schematic_length_unit?: SchematicLengthUnit
   schematic_table_cell_id: string
   schematic_sheet_id?: string
   schematic_table_id: string
@@ -4570,6 +4822,7 @@ Display-only superscript suffix, e.g. "1" in GND¹ for an inline net label.
 ```typescript
 interface SchematicText {
   type: "schematic_text"
+  schematic_length_unit?: SchematicLengthUnit
   schematic_sheet_id?: string
   schematic_component_id?: string
   schematic_symbol_id?: string
@@ -4642,6 +4895,7 @@ interface SchematicTraceEdge {
 ```typescript
 interface SchematicVoltageProbe {
   type: "schematic_voltage_probe"
+  schematic_length_unit?: SchematicLengthUnit
   schematic_voltage_probe_id: string
   schematic_sheet_id?: string
   source_component_id?: string
@@ -4699,7 +4953,8 @@ interface SimulationAcSweepVoltageGraph {
 
 ```typescript
 type SimulationAnalysisResult =
-  SimulationVoltageAnalysisResult | SimulationCurrentAnalysisResult
+  | SimulationVoltageAnalysisResult
+  | SimulationCurrentAnalysisResult
 
 type SimulationNonTransientVoltageAnalysisResult =
   | SimulationDcOperatingPointVoltage
@@ -4712,10 +4967,12 @@ type SimulationNonTransientCurrentAnalysisResult =
   | SimulationAcSweepCurrentGraph
 
 type SimulationVoltageAnalysisResult =
-  SimulationTransientVoltageGraph | SimulationNonTransientVoltageAnalysisResult
+  | SimulationTransientVoltageGraph
+  | SimulationNonTransientVoltageAnalysisResult
 
 type SimulationCurrentAnalysisResult =
-  SimulationTransientCurrentGraph | SimulationNonTransientCurrentAnalysisResult
+  | SimulationTransientCurrentGraph
+  | SimulationNonTransientCurrentAnalysisResult
 ```
 
 ### SimulationComplexSample
@@ -4756,7 +5013,8 @@ interface SimulationCurrentProbe {
 
 ```typescript
 type SimulationCurrentSource =
-  SimulationDcCurrentSource | SimulationAcCurrentSource
+  | SimulationDcCurrentSource
+  | SimulationAcCurrentSource
 
 /** Defines a DC current source for simulation purposes. It forces a current
  * between two source ports. */
@@ -4984,17 +5242,20 @@ type SimulationParameterSweep =
   | SimulationVoltageParameterSweep
   | SimulationCurrentParameterSweep
 
-interface SimulationResistanceParameterSweep extends SimulationParameterSweepBase {
+interface SimulationResistanceParameterSweep
+  extends SimulationParameterSweepBase {
   parameter_type: "resistance"
   resistor_source_component_id: string
 }
 
-interface SimulationCapacitanceParameterSweep extends SimulationParameterSweepBase {
+interface SimulationCapacitanceParameterSweep
+  extends SimulationParameterSweepBase {
   parameter_type: "capacitance"
   capacitor_source_component_id: string
 }
 
-interface SimulationInductanceParameterSweep extends SimulationParameterSweepBase {
+interface SimulationInductanceParameterSweep
+  extends SimulationParameterSweepBase {
   parameter_type: "inductance"
   inductor_source_component_id: string
 }
@@ -5106,7 +5367,8 @@ interface SimulationPcbReturnCurrentHeatmap {
 
 ```typescript
 type SimulationPcbReturnCurrentMarker =
-  SimulationPcbReturnCurrentPortMarker | SimulationPcbReturnCurrentViaMarker
+  | SimulationPcbReturnCurrentPortMarker
+  | SimulationPcbReturnCurrentViaMarker
 
 interface SimulationReturnCurrentMarkerBase {
   type: "simulation_pcb_return_current_marker"
@@ -5124,13 +5386,15 @@ interface SimulationReturnCurrentMarkerBase {
   label_y?: number
 }
 
-interface SimulationPcbReturnCurrentPortMarker extends SimulationReturnCurrentMarkerBase {
+interface SimulationPcbReturnCurrentPortMarker
+  extends SimulationReturnCurrentMarkerBase {
   target_type: "pcb_port"
   pcb_port_id: string
   layer: LayerRef
 }
 
-interface SimulationPcbReturnCurrentViaMarker extends SimulationReturnCurrentMarkerBase {
+interface SimulationPcbReturnCurrentViaMarker
+  extends SimulationReturnCurrentMarkerBase {
   target_type: "pcb_via"
   pcb_via_id: string
   from_layer: LayerRef
@@ -5199,23 +5463,21 @@ interface SimulationPcbTransientChannelSimulation {
   bit_rate_bps: number
   duration_ms?: number
   allow_unrouted_traces: boolean
-  /**
-   * Drive pattern for aggressors. Aggressors are output-capable pins coupled to
+  /** Drive pattern for aggressors. Aggressors are output-capable pins coupled to
    * the simulation's channels, excluding the driver pins of all channels in
    * that simulation. Accepts a non-empty string after trimming, using channel
    * pattern syntax. "0" and "1" drive quiet low and high, while "prbs7",
    * "clock", or switching bits drive transitions. The channels keep their own
    * `pattern` and `driver_disabled` settings. Absent stays absent without a
-   * default for the simulation consumer to interpret.
-   */
+   * default for the simulation consumer to interpret. */
+
   aggressor_pattern?: string
-  /**
-   * Optional boolean. When true, tri-state every aggressor (high impedance) and
+  /** Optional boolean. When true, tri-state every aggressor (high impedance) and
    * ignore `aggressor_pattern`. Every aggressor's IBIS model must support
    * disabling its output. Explicit false is preserved and leaves
    * `aggressor_pattern` in effect if supplied. Absent stays absent without a
-   * default for the simulation consumer to interpret.
-   */
+   * default for the simulation consumer to interpret. */
+
   aggressor_disabled?: boolean
 }
 ```
@@ -5231,17 +5493,20 @@ interface SimulationReturnCurrentContactBase {
   layer: LayerRef
 }
 
-interface SimulationReturnCurrentPortContact extends SimulationReturnCurrentContactBase {
+interface SimulationReturnCurrentPortContact
+  extends SimulationReturnCurrentContactBase {
   contact_type: "pcb_port"
   pcb_port_id: string
 }
 
-interface SimulationReturnCurrentViaContact extends SimulationReturnCurrentContactBase {
+interface SimulationReturnCurrentViaContact
+  extends SimulationReturnCurrentContactBase {
   contact_type: "pcb_via"
   pcb_via_id: string
 }
 
-interface SimulationReturnCurrentCopperPourContact extends SimulationReturnCurrentContactBase {
+interface SimulationReturnCurrentCopperPourContact
+  extends SimulationReturnCurrentContactBase {
   contact_type: "pcb_copper_pour"
   pcb_copper_pour_id: string
 }
@@ -5449,7 +5714,8 @@ interface SimulationVoltageProbe {
 
 ```typescript
 type SimulationVoltageSource =
-  SimulationDcVoltageSource | SimulationAcVoltageSource
+  | SimulationDcVoltageSource
+  | SimulationAcVoltageSource
 
 /** Defines a DC voltage source for simulation purposes. It applies a voltage
  * difference between two source ports. */
@@ -5508,6 +5774,24 @@ interface DrawingPartSelection {
   source_component_ids?: string[]
   pcb_board_ids?: string[]
   includes_stage_ids?: string[]
+}
+```
+
+### DrawingBalloon
+
+```typescript
+interface DrawingBalloon {
+  type: "drawing_balloon"
+  drawing_balloon_id: string
+  drawing_wiring_harness_view_id: string
+  /** One circle per text, left to right. */
+  texts: string[]
+  /** What the leader points at within the wiring harness view. */
+  harness_target: DrawingBalloonHarnessTarget
+  /** Where the anchor_alignment point of the row of circles sits, relative to the page anchor. */
+  anchor_position: { x: number; y: number }
+  /** Which point of the circles' bounding rectangle anchor_position locates. */
+  anchor_alignment: NinePointAnchor
 }
 ```
 
@@ -5683,6 +5967,65 @@ interface DrawingSectionPlane {
 }
 ```
 
+### DrawingTable
+
+```typescript
+interface DrawingTable {
+  type: "drawing_table"
+  drawing_table_id: string
+  drawing_page_id: string
+  name?: string
+  /** Where the anchor_alignment point of the table sits, relative to the page anchor. */
+  anchor_position: { x: number; y: number }
+  /** Which point of the table's outer rectangle anchor_position locates. */
+  anchor_alignment: NinePointAnchor
+  /** Left to right, paper mm. */
+  column_widths: number[]
+  /** Top to bottom, paper mm. */
+  row_heights: number[]
+}
+```
+
+### DrawingTableCell
+
+```typescript
+interface DrawingTableCell {
+  type: "drawing_table_cell"
+  drawing_table_cell_id: string
+  drawing_table_id: string
+  /** 0-based from the top row; start and end are inclusive. */
+  start_row_index: number
+  end_row_index: number
+  /** 0-based from the left column; start and end are inclusive. */
+  start_column_index: number
+  end_column_index: number
+  text: string
+  /** Defaults to center. */
+  horizontal_align?: "left" | "center" | "right"
+  /** Paper mm, default 2.8. */
+  font_size?: number
+}
+```
+
+### DrawingWiringHarnessView
+
+```typescript
+interface DrawingWiringHarnessView {
+  type: "drawing_wiring_harness_view"
+  drawing_wiring_harness_view_id: string
+  drawing_page_id: string
+  /** The cable to draw; its cad_cable_wire records supply the wires. */
+  cad_cable_id: string
+  name?: string
+  display_name?: string
+  center: { x: number; y: number }
+  width: number
+  height: number
+  /** Connector model-to-paper ratio; omitted means fit. Cable length is never to scale. */
+  scale?: number
+}
+```
+
 ## System Block Elements
 
 ### SystemBlockComponent
@@ -5723,6 +6066,10 @@ interface SystemBlockConnection {
   to_system_block_component_id: string
   /** Independent classifications; both flags are required. */
   is_signal: boolean
+  /** Optional #RGB or #RRGGBB stroke and arrow color; overrides classification/theme color. */
+  color?: string
+  /** Omitted retains the renderer's classification-based pattern. */
+  line_style?: "solid" | "dashed" | "dotted"
   is_power: boolean
   /** Forward draws an arrow at the route's end; both draws at both ends. */
   direction: "forward" | "both" | "none"
