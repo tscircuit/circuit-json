@@ -1,5 +1,5 @@
-import { parseAndConvertSiUnit } from "format-si-unit"
 import { z } from "zod"
+import { createSiUnitSchema } from "./create-si-unit-schema"
 export {
   parseAndConvertSiUnit,
   type BaseTscircuitUnit,
@@ -78,39 +78,41 @@ export const DEFAULT_SCHEMATIC_LENGTH_UNIT: SchematicLengthUnit =
 //   | `${number}${SIPrefix}${UnitOrAbbreviation}`
 //   | `${number} ${SIPrefix}${UnitOrAbbreviation}`
 
-// TODO lots of validation to make sure the unit is valid etc.
-export const resistance = z
-  .string()
-  .or(z.number())
-  .transform((v) => parseAndConvertSiUnit(v, "Ω").value!)
+export const resistance = createSiUnitSchema({
+  expectedUnit: "Ω",
+  barePrefixUnit: "Ω",
+  unitLabel: "resistance",
+})
 
-export const capacitance = z
-  .string()
-  .or(z.number())
-  .transform((v) => parseAndConvertSiUnit(v, "F").value!)
-  .transform((value) => {
-    return Number.parseFloat(value.toPrecision(12)) // Round to 12 significant digits
-  })
+export const capacitance = createSiUnitSchema({
+  expectedUnit: "F",
+  barePrefixUnit: "F",
+  unitLabel: "capacitance",
+  precisionDigits: 12,
+})
 
-export const inductance = z
-  .string()
-  .or(z.number())
-  .transform((v) => parseAndConvertSiUnit(v, "H").value!)
+export const inductance = createSiUnitSchema({
+  expectedUnit: "H",
+  barePrefixUnit: "H",
+  unitLabel: "inductance",
+})
 
-export const voltage = z
-  .string()
-  .or(z.number())
-  .transform((v) => parseAndConvertSiUnit(v, "V").value!)
+export const voltage = createSiUnitSchema({
+  expectedUnit: "V",
+  barePrefixUnit: "V",
+  unitLabel: "voltage",
+})
 
-export const length = z
-  .string()
-  .or(z.number())
-  .transform((v) => parseAndConvertSiUnit(v).value!)
+export const length = createSiUnitSchema({
+  expectedUnit: "mm",
+  unitLabel: "length",
+})
 
-export const frequency = z
-  .string()
-  .or(z.number())
-  .transform((v) => parseAndConvertSiUnit(v, "Hz").value!)
+export const frequency = createSiUnitSchema({
+  expectedUnit: "Hz",
+  barePrefixUnit: "Hz",
+  unitLabel: "frequency",
+})
 
 /**
  * Length in meters
@@ -120,32 +122,17 @@ export type Distance = number
 
 export const distance = length
 
-export const current = z
-  .string()
-  .or(z.number())
-  .transform((v) => parseAndConvertSiUnit(v, "A").value!)
+export const current = createSiUnitSchema({
+  expectedUnit: "A",
+  barePrefixUnit: "A",
+  unitLabel: "current",
+})
 
-export const duration_ms = z
-  .string()
-  .or(z.number())
-  .transform((v, context) => {
-    try {
-      const { value, unitOfValue } = parseAndConvertSiUnit(v)
-      if (
-        (unitOfValue === null || unitOfValue === "ms") &&
-        Number.isFinite(value)
-      ) {
-        return value!
-      }
-    } catch {
-      // Report unparseable strings as schema failures rather than throwing.
-    }
-    context.addIssue({
-      code: z.ZodIssueCode.custom,
-      message: "Expected a finite number of milliseconds or a time unit",
-    })
-    return z.NEVER
-  })
+export const duration_ms = createSiUnitSchema({
+  expectedUnit: "ms",
+  unitLabel: "time",
+  errorMessage: "Expected a finite number of milliseconds or a time unit",
+})
 
 export const time = duration_ms
 
