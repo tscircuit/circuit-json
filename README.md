@@ -1919,11 +1919,6 @@ type PcbBusRoutingConstraintWarning = WithWarningContext<WarningRule>
 
 [Source](https://github.com/tscircuit/circuit-json/blob/main/src/pcb/pcb_component.ts)
 
-`body_outline?: Point[]` stores the physical body envelope independently of copper bounds.
-Points are placed in right-handed board-world mm (+X right, +Y top), including rotation
-and layer reflection. Use manufacturer maximum dimensions and omit the outline when
-unknown; a courtyard or pad bounding box cannot establish these dimensions.
-
 ```typescript
 interface PcbComponentMetadata {
   kicad_footprint?: KicadFootprintMetadata
@@ -1939,6 +1934,7 @@ type SupplierPin1LocationMap = Partial<Record<SupplierName, PcbPin1Location>>
 A declared physical component body extends outside its same-side courtyard.
 
 ```typescript
+/** A declared physical component body extends outside its same-side courtyard. */
 interface PcbComponentCourtyardSizeWarning {
   type: "pcb_component_courtyard_size_warning"
   pcb_component_courtyard_size_warning_id: string
