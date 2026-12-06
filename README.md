@@ -26,6 +26,7 @@ https://github.com/user-attachments/assets/2f28b7ba-689e-4d80-85b2-5bdef84b41f8
 
 ## Things You Can Do With Circuit JSON
 
+- Describe printable [authored datasheets](docs/authored-datasheets.md) with native schematic figures
 - Generate [Gerber files](https://github.com/tscircuit/circuit-json-to-gerber)
 - Generate and read [Specctra DSN Autorouting files](https://github.com/tscircuit/dsn-converter)
 - Generate [Pick'n'Place Files](https://github.com/tscircuit/circuit-json-to-pnp-csv)

@@ -1,5 +1,6 @@
 import { z } from "zod"
 import * as cad from "./cad"
+import { datasheet_document, datasheet_block } from "./datasheet"
 import * as drawings from "./drawing"
 import * as pcb from "./pcb"
 import * as sch from "./schematic"
@@ -11,7 +12,7 @@ import {
   expectTypesMatch,
 } from "./utils/expect-types-match"
 
-export const any_circuit_element = z.union([
+const circuitElementSchemas = [
   system_block.system_block_page,
   system_block.system_block_group,
   system_block.system_block_component,
@@ -237,12 +238,23 @@ export const any_circuit_element = z.union([
   sim.simulation_unknown_experiment_error,
   sim.simulation_op_amp,
   sim.simulation_spice_subcircuit,
+] as const
+
+type CircuitElementSchemas = [
+  ...typeof circuitElementSchemas,
+  typeof datasheet_document,
+  typeof datasheet_block,
+]
+export const any_circuit_element: z.ZodUnion<CircuitElementSchemas> = z.union([
+  ...circuitElementSchemas,
+  datasheet_document,
+  datasheet_block,
 ])
 
 /**
  * @deprecated use any_circuit_element instead
  */
-export const any_soup_element = any_circuit_element
+export const any_soup_element: typeof any_circuit_element = any_circuit_element
 
 export type AnyCircuitElement = z.infer<typeof any_circuit_element>
 export type AnyCircuitElementInput = z.input<typeof any_circuit_element>
