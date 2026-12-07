@@ -1,6 +1,6 @@
 import { z } from "zod"
 import { getZodPrefixedIdWithDefault } from "src/common"
-import { ms } from "src/units"
+import { distance, type Distance, ms } from "src/units"
 import { expectTypesMatch } from "src/utils/expect-types-match"
 
 /** One simulation.pcbtransientchannelsimulation run. Its channels, results and eye diagrams point back to it by id. */
@@ -11,6 +11,13 @@ export interface SimulationPcbTransientChannelSimulation {
   bit_rate_bps: number
   duration_ms?: number
   allow_unrouted_traces: boolean
+  /**
+   * Maximum XY gap, in millimeters, between the bounding boxes of the channel
+   * copper and nearby copper. A gap at the limit is included. At zero, the
+   * boxes must touch or overlap. If omitted, the signal-integrity pipeline
+   * defaults to 32 mm.
+   */
+  nearby_copper_inclusion_distance?: Distance
   /**
    * Drive pattern for aggressors. Aggressors are output-capable pins coupled to
    * the simulation's channels, excluding the driver pins of all channels in
@@ -41,6 +48,9 @@ export const simulation_pcb_transient_channel_simulation = z
     bit_rate_bps: z.number().finite().positive(),
     duration_ms: ms.refine((value) => value > 0).optional(),
     allow_unrouted_traces: z.boolean(),
+    nearby_copper_inclusion_distance: distance
+      .pipe(z.number().nonnegative().finite())
+      .optional(),
     aggressor_pattern: z.string().trim().min(1).optional(),
     aggressor_disabled: z.boolean().optional(),
   })

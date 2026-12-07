@@ -5177,6 +5177,12 @@ interface SimulationPcbTransientChannelSimulation {
   bit_rate_bps: number
   duration_ms?: number
   allow_unrouted_traces: boolean
+  /** Maximum XY gap, in millimeters, between the bounding boxes of the channel
+   * copper and nearby copper. A gap at the limit is included. At zero, the
+   * boxes must touch or overlap. If omitted, the signal-integrity pipeline
+   * defaults to 32 mm. */
+
+  nearby_copper_inclusion_distance?: Distance
   /**
    * Drive pattern for aggressors. Aggressors are output-capable pins coupled to
    * the simulation's channels, excluding the driver pins of all channels in
