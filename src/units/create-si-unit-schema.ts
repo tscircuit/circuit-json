@@ -4,11 +4,20 @@ import { z } from "zod"
 const UNITLESS_NUMBER_PATTERN =
   /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/
 
-const SCALAR_SI_INPUT_PATTERN =
-  /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?(?:\s*[^\d\s.+-][^\s]*)?$/
+const STANDARD_SCALAR_SI_INPUT_PATTERN =
+  /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?(?:\s*[^\d\s.,+-][^\d\s,]*)?$/
+
+const RKM_SCALAR_SI_INPUT_PATTERN =
+  /^[+-]?\d*[TGMKkmµμunpfRrΩVvAaHhF]\d+(?:\s*[a-zA-ZΩµμ]+)?$/
+
+const TRAILING_OHM_R_PATTERN =
+  /^([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?\s*[TGMKkmµunpf]?)[Rr]$/
 
 const SINGLE_PREFIX_SI_UNIT_PATTERN =
-  /^[TGMKkmµμunpf]?(?:Hz|g|Ω|ohm|Ohm|V|A|F|H|l|L|deg|rad|s|m)$/
+  /^[TGMKkmµμunpf]?(?:Hz|g|Ω|R|r|ohm|Ohm|V|A|F|H|l|L|deg|rad|s|m)$/
+
+const SPICE_MEG_UNIT_PATTERN =
+  /^(?:[mM][eE][gG])(?:Ω|[oO][hH][mM]|R|r|F|H|Hz|V|A)$/
 
 const KNOWN_EXACT_UNITS = new Set([
   "milliohm",
@@ -28,12 +37,22 @@ const KNOWN_EXACT_UNITS = new Set([
   "mil",
 ])
 
+export type SiUnitParserFn = (
+  raw: string,
+  unitOfValue?: BaseTscircuitUnit,
+) => {
+  parsedUnit: string | null
+  unitOfValue: BaseTscircuitUnit | null
+  value: number | null
+}
+
 export type SiUnitSchemaOptions = {
   expectedUnit: BaseTscircuitUnit
   barePrefixUnit?: BaseTscircuitUnit
   unitLabel: string
   precisionDigits?: number
   errorMessage?: string
+  unitParser?: SiUnitParserFn
 }
 
 export function createSiUnitSchema(options: SiUnitSchemaOptions) {
@@ -43,7 +62,15 @@ export function createSiUnitSchema(options: SiUnitSchemaOptions) {
     unitLabel,
     precisionDigits,
     errorMessage,
+    unitParser = parseAndConvertSiUnit,
   } = options
+
+  let supportsRkm = false
+  try {
+    supportsRkm = unitParser("4k7", "Ω").value === 4700
+  } catch {
+    supportsRkm = false
+  }
 
   return z
     .string()
@@ -74,19 +101,26 @@ export function createSiUnitSchema(options: SiUnitSchemaOptions) {
         }
       } else if (
         trimmedInput !== "" &&
-        SCALAR_SI_INPUT_PATTERN.test(trimmedInput)
+        (STANDARD_SCALAR_SI_INPUT_PATTERN.test(trimmedInput) ||
+          (supportsRkm && RKM_SCALAR_SI_INPUT_PATTERN.test(trimmedInput)))
       ) {
         try {
-          const normalizedInput = trimmedInput.replaceAll("μ", "µ")
-          const parsedResult = parseAndConvertSiUnit(
-            normalizedInput,
-            barePrefixUnit,
-          )
+          const muNormalized = trimmedInput.replaceAll("μ", "µ")
+          const trailingRMatch =
+            expectedUnit === "Ω" && !supportsRkm
+              ? muNormalized.match(TRAILING_OHM_R_PATTERN)
+              : null
+          const normalizedInput = trailingRMatch
+            ? `${trailingRMatch[1]}Ω`
+            : muNormalized
+
+          const parsedResult = unitParser(normalizedInput, barePrefixUnit)
           const parsedUnit = parsedResult.parsedUnit
           const isAllowedParsedUnit =
             parsedUnit === null ||
             KNOWN_EXACT_UNITS.has(parsedUnit) ||
-            SINGLE_PREFIX_SI_UNIT_PATTERN.test(parsedUnit)
+            SINGLE_PREFIX_SI_UNIT_PATTERN.test(parsedUnit) ||
+            (supportsRkm && SPICE_MEG_UNIT_PATTERN.test(parsedUnit))
 
           if (
             isAllowedParsedUnit &&
