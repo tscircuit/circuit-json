@@ -46,10 +46,9 @@ interface ElementDoc {
 }
 
 async function generateDocs() {
-  const sourceFiles = await glob([
+  const sourceFiles = await glob(
     "src/{source,pcb,schematic,simulation,cad,drawing,system_block}/**/*.ts",
-    "src/datasheet/*.ts",
-  ])
+  )
 
   const sections = {
     source: [] as ElementDoc[],
@@ -59,7 +58,6 @@ async function generateDocs() {
     simulation: [] as ElementDoc[],
     drawing: [] as ElementDoc[],
     system_block: [] as ElementDoc[],
-    datasheet: [] as ElementDoc[],
     misc: [] as ElementDoc[],
   }
 
@@ -67,21 +65,19 @@ async function generateDocs() {
     const content = fs.readFileSync(file, "utf8")
     const section = file.replaceAll("\\", "/").includes("/system_block/")
       ? "system_block"
-      : file.replaceAll("\\", "/").includes("/datasheet/")
-        ? "datasheet"
-        : file.replaceAll("\\", "/").includes("/drawing/")
-          ? "drawing"
-          : file.includes("\\source\\") || file.includes("/source/")
-            ? "source"
-            : file.includes("\\simulation\\") || file.includes("/simulation/")
-              ? "simulation"
-              : file.includes("\\cad\\") || file.includes("/cad/")
-                ? "cad"
-                : file.includes("pcb_")
-                  ? "pcb"
-                  : file.includes("schematic_")
-                    ? "schematic"
-                    : "misc"
+      : file.replaceAll("\\", "/").includes("/drawing/")
+        ? "drawing"
+        : file.includes("\\source\\") || file.includes("/source/")
+          ? "source"
+          : file.includes("\\simulation\\") || file.includes("/simulation/")
+            ? "simulation"
+            : file.includes("\\cad\\") || file.includes("/cad/")
+              ? "cad"
+              : file.includes("pcb_")
+                ? "pcb"
+                : file.includes("schematic_")
+                  ? "schematic"
+                  : "misc"
 
     const basename = path.basename(file, ".ts")
     const primaryName = basename
@@ -237,23 +233,11 @@ async function generateDocs() {
   )) {
     toc += `    - [${elem.name}](#${elem.name.toLowerCase()})\n`
   }
-  const documentSections = [
-    {
-      title: "System Block Elements",
-      anchor: "system-block-elements",
-      elements: sections.system_block,
-    },
-    {
-      title: "Datasheet Elements",
-      anchor: "datasheet-elements",
-      elements: sections.datasheet,
-    },
-  ]
-  for (const { title, anchor, elements } of documentSections) {
-    toc += `  - [${title}](#${anchor})\n`
-    for (const elem of elements.sort((a, b) => a.name.localeCompare(b.name))) {
-      toc += `    - [${elem.name}](#${elem.name.toLowerCase()})\n`
-    }
+  toc += "  - [System Block Elements](#system-block-elements)\n"
+  for (const elem of sections.system_block.sort((a, b) =>
+    a.name.localeCompare(b.name),
+  )) {
+    toc += `    - [${elem.name}](#${elem.name.toLowerCase()})\n`
   }
   toc += "\n"
 
@@ -424,15 +408,15 @@ async function generateDocs() {
     docs += "\n```\n\n"
   }
 
-  for (const { title, elements } of documentSections) {
-    docs += `## ${title}\n\n`
-    for (const elem of elements) {
-      docs += `### ${elem.name}\n\n`
-      docs += "```typescript\n" + elem.interface
-      if (elem.otherInterfaces.length > 0)
-        docs += "\n\n" + elem.otherInterfaces.join("\n\n")
-      docs += "\n```\n\n"
-    }
+  docs += "## System Block Elements\n\n"
+  for (const elem of sections.system_block.sort((a, b) =>
+    a.name.localeCompare(b.name),
+  )) {
+    docs += `### ${elem.name}\n\n`
+    docs += "```typescript\n" + elem.interface
+    if (elem.otherInterfaces.length > 0)
+      docs += "\n\n" + elem.otherInterfaces.join("\n\n")
+    docs += "\n```\n\n"
   }
 
   docs = docs.replace(/\*\/interface/g, "*/\ninterface")

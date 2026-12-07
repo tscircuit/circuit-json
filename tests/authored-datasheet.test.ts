@@ -1,204 +1,157 @@
 import { expect, test } from "bun:test"
 import {
   any_circuit_element,
-  datasheet_block,
+  datasheet_block_plot,
+  datasheet_block_schematic,
+  datasheet_block_schematic_element,
+  datasheet_block_table,
+  datasheet_block_table_row,
+  datasheet_block_text_run,
   datasheet_document,
-  datasheet_schematic_element,
-  type DatasheetBlockInput,
-  type DatasheetDocumentInput,
 } from "../src"
 
-const document = {
-  type: "datasheet_document",
-  datasheet_document_id: "timer",
-  part: "NE555",
-  title: "Precision timer",
-  revision: "A",
-  date: "2026-12-06",
-  paper_size: "letter",
-  section_numbering: "decimal",
+const root = { datasheet_document_id: "timer", order: 0 }
+const table = {
+  type: "datasheet_block_table" as const,
+  datasheet_block_table_id: "ratings",
+  ...root,
+  columns: ["Symbol", "Maximum"],
 }
-const block = {
-  type: "datasheet_block",
-  datasheet_document_id: "timer",
-  datasheet_block_id: "reset",
-  parent_datasheet_block_id: "application",
-  order: 1,
+const row = {
+  type: "datasheet_block_table_row",
+  ...root,
+  parent_datasheet_block_id: "ratings",
+  cells: ["VCC", 16],
 }
-
-test("an authored sheet round-trips alongside other circuit elements", () => {
-  const line = {
-    type: "schematic_line",
-    schematic_line_id: "wire",
-    x1: 0,
-    y1: 0,
-    x2: 1,
-    y2: 2,
-    color: "black",
-    is_dashed: false,
+test("tables and rows are independently addressable Circuit JSON records", () => {
+  const parsed = [table, row].map((r) => any_circuit_element.parse(r))
+  expect(parsed[0]).toEqual(table)
+  expect(parsed[1]).toMatchObject(row)
+  expect(
+    datasheet_block_table_row.parse(row).datasheet_block_table_row_id,
+  ).toStartWith("datasheet_block_table_row_")
+  expect(
+    datasheet_block_table.safeParse({ ...table, widths: [1] }).success,
+  ).toBe(false)
+  expect(
+    datasheet_block_table_row.safeParse({
+      ...row,
+      parent_datasheet_block_id: undefined,
+    }).success,
+  ).toBe(false)
+  expect(
+    any_circuit_element.safeParse({
+      ...root,
+      type: "datasheet_block",
+      content: { kind: "table", rows: [] },
+    }).success,
+  ).toBe(false)
+})
+test("text uses ordered records with typed link and reference destinations", () => {
+  const span = {
+    ...root,
+    type: "datasheet_block_text_run",
+    parent_datasheet_block_id: "description",
+    text: "Absolute maximum ratings",
   }
-  const figure = {
-    ...block,
-    content: {
-      kind: "schematic",
-      alt: "Reset circuit",
-      size: "regular",
-      circuit_json: [line],
+  expect(
+    datasheet_block_text_run.safeParse({ ...span, format: "ref" }).success,
+  ).toBe(false)
+  expect(
+    datasheet_block_text_run.parse({
+      ...span,
+      format: "ref",
+      target_datasheet_block_id: "ratings",
+    }),
+  ).toMatchObject({ target_datasheet_block_id: "ratings" })
+  expect(
+    datasheet_block_text_run.safeParse({
+      ...span,
+      format: "link",
+      href: "javascript:void(0)",
+    }).success,
+  ).toBe(false)
+})
+test("a schematic element validates one native row with figure-local IDs", () => {
+  const item = {
+    ...root,
+    type: "datasheet_block_schematic_element",
+    parent_datasheet_block_id: "reset",
+    element: {
+      type: "schematic_line",
+      schematic_line_id: "wire",
+      x1: 0,
+      x2: 1,
+      y1: 0,
+      y2: 1,
+      stroke_width: 0.05,
     },
   }
-  const text = {
-    ...block,
-    datasheet_block_id: "text",
-    order: 2,
-    content: {
-      kind: "paragraph",
-      tone: "body",
-      runs: [
-        { kind: "ref", text: "Figure 1", target_datasheet_block_id: "reset" },
-      ],
-    },
-  }
-  const elements = [document, figure, text, line]
-  expect(JSON.stringify(any_circuit_element.array().parse(elements))).toBe(
-    JSON.stringify(
-      any_circuit_element.array().parse(JSON.parse(JSON.stringify(elements))),
-    ),
+  expect(datasheet_block_schematic_element.parse(item).element).toMatchObject(
+    item.element,
   )
-  expect(any_circuit_element.array().parse(elements)).toMatchObject(elements)
   expect(
-    datasheet_document.safeParse({ ...document, date: "2025-02-29" }).success,
-  ).toBe(false)
-  expect(
-    datasheet_block.safeParse({
-      ...figure,
-      content: { ...figure.content, circuit_json: [document] },
+    datasheet_block_schematic_element.safeParse({
+      ...item,
+      element: { type: "schematic_line" },
     }).success,
   ).toBe(false)
   expect(
-    datasheet_block.safeParse({ ...text, parent_datasheet_block_id: "text" })
-      .success,
-  ).toBe(false)
-})
-
-test("table grouping and axes have usable geometry", () => {
-  const table = {
-    kind: "table",
-    columns: ["Symbol", "Max"],
-    rows: [["VCC", 16]],
-    groups: [{ title: "Rating", span: 2 }],
-  }
-  expect(
-    datasheet_block.parse({ ...block, content: table }).content,
-  ).toMatchObject(table)
-  expect(
-    datasheet_block.safeParse({
-      ...block,
-      content: { ...table, rows: [["VCC"]] },
+    datasheet_block_schematic_element.safeParse({
+      ...item,
+      element: { type: "pcb_board", pcb_board_id: "pcb" },
     }).success,
   ).toBe(false)
   expect(
-    datasheet_block.safeParse({
-      ...block,
-      content: { ...table, groups: [{ title: "Ratings", span: 3 }] },
-    }).success,
-  ).toBe(false)
-  const axis = { label: "Time (s)", domain: [0, 1], ticks: [0, 1] }
-  const plot = {
-    kind: "plot",
-    caption: "Pulse",
-    x_axis: axis,
-    y_axis: axis,
-    series: [
-      {
-        name: "Output",
-        points: [
-          [0, 0],
-          [1, 1],
-        ],
-      },
-    ],
-  }
-  expect(
-    datasheet_block.parse({ ...block, content: plot }).content,
-  ).toMatchObject(plot)
-  expect(
-    datasheet_block.safeParse({
-      ...block,
-      content: { ...plot, x_axis: { ...axis, domain: [1, 1] } },
+    datasheet_block_schematic.safeParse({
+      ...root,
+      type: "datasheet_block_schematic",
+      size: "regular",
+      alt: "Pull-up",
+      viewport_min_x: 0,
     }).success,
   ).toBe(false)
 })
-
-test("authored records generate IDs and keep explicit reference targets", () => {
-  const input: DatasheetDocumentInput = {
+test("dates and flat metadata, axis bounds and ticks are validated", () => {
+  const doc = {
     type: "datasheet_document",
     part: "NE555",
-    title: "Precision timer",
+    title: "Timer",
     revision: "A",
-    date: "2026-12-06",
+    date: "2026-12-07",
     paper_size: "letter",
     section_numbering: "decimal",
   }
-  const doc = datasheet_document.parse(input)
-  expect(doc.datasheet_document_id).toMatch(/^datasheet_document_/)
-  const element: DatasheetBlockInput = {
-    type: "datasheet_block",
-    datasheet_document_id: doc.datasheet_document_id,
-    order: 0,
-    content: { kind: "code", text: "help" },
-  }
-  expect(datasheet_block.parse(element).datasheet_block_id).toMatch(
-    /^datasheet_block_/,
-  )
   expect(
-    datasheet_block.parse({ ...element, datasheet_block_id: "commands" })
-      .datasheet_block_id,
-  ).toBe("commands")
-})
-
-test("figure elements apply the same native schema and units as top-level elements", () => {
-  const pot = {
-    type: "source_component",
-    ftype: "simple_potentiometer",
-    source_component_id: "knob",
-    name: "R1",
-    max_resistance: "10k",
-  }
-  const line = {
-    type: "schematic_line",
-    schematic_line_id: "L1",
-    x1: "1mm",
-    y1: 0,
-    x2: 2,
-    y2: 3,
-  }
-  const metadata = {
-    type: "source_datasheet",
-    source_datasheet_id: "spec",
-    manufacturer_part_number: "R1",
-    datasheet_pdf_urls: [],
-  }
-  const records = [pot, line, metadata]
-  const topLevel = records.map((item) => any_circuit_element.parse(item))
-  expect(topLevel[0]).toMatchObject({ max_resistance: 10000 })
-  expect(topLevel[1]).toMatchObject({ x1: 1, is_dashed: false })
-  const figure = datasheet_block.parse({
-    ...block,
-    content: {
-      kind: "schematic",
-      alt: "Level control",
-      size: "regular",
-      circuit_json: records,
-    },
-  })
-  expect(figure.content).toMatchObject({
-    kind: "schematic",
-    circuit_json: topLevel,
-  })
+    datasheet_document.safeParse({ ...doc, date: "unknown" }).success,
+  ).toBe(false)
   expect(
-    datasheet_schematic_element.safeParse({
-      type: "pcb_board",
-      pcb_board_id: "board",
-    }).success,
+    datasheet_document.safeParse({ ...doc, logo_href: "https://example.com" })
+      .success,
+  ).toBe(false)
+  expect(
+    datasheet_document.parse({
+      ...doc,
+      logo_src: "logo.svg",
+      logo_alt: "Timer Lab",
+    }).logo_alt,
+  ).toBe("Timer Lab")
+  expect(
+    datasheet_document.safeParse({ ...doc, source_code: "ref" }).success,
+  ).toBe(false)
+  const plot = {
+    ...root,
+    type: "datasheet_block_plot",
+    caption: "Charging",
+    x_label: "t",
+    x_domain: [0, 1],
+    x_ticks: [0, 1],
+    y_label: "V",
+    y_domain: [0, 5],
+    y_ticks: [0, 5],
+  }
+  expect(datasheet_block_plot.safeParse(plot).success).toBe(true)
+  expect(
+    datasheet_block_plot.safeParse({ ...plot, y_ticks: [0, 6] }).success,
   ).toBe(false)
 })

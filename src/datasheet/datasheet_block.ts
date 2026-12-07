@@ -1,44 +1,65 @@
 import { z } from "zod"
-import { getZodPrefixedIdWithDefault } from "../common"
-import { expectTypesMatch } from "../utils/expect-types-match"
-import { datasheet_label } from "./common"
-import {
-  datasheet_content,
-  type DatasheetContent,
-} from "./properties/datasheet_content"
+import { datasheet_block_page } from "./datasheet_block_page"
+import { datasheet_block_region } from "./datasheet_block_region"
+import { datasheet_block_columns } from "./datasheet_block_columns"
+import { datasheet_block_group } from "./datasheet_block_group"
+import { datasheet_block_section } from "./datasheet_block_section"
+import { datasheet_block_header } from "./datasheet_block_header"
+import { datasheet_block_contents } from "./datasheet_block_contents"
+import { datasheet_block_paragraph } from "./datasheet_block_paragraph"
+import { datasheet_block_code } from "./datasheet_block_code"
+import { datasheet_block_list } from "./datasheet_block_list"
+import { datasheet_block_links } from "./datasheet_block_links"
+import { datasheet_block_equation } from "./datasheet_block_equation"
+import { datasheet_block_table } from "./datasheet_block_table"
+import { datasheet_block_image } from "./datasheet_block_image"
+import { datasheet_block_schematic } from "./datasheet_block_schematic"
+import { datasheet_block_pinout } from "./datasheet_block_pinout"
+import { datasheet_block_plot } from "./datasheet_block_plot"
+import { datasheet_block_contents_entry } from "./datasheet_block_contents_entry"
+import { datasheet_block_text_run } from "./datasheet_block_text_run"
+import { datasheet_block_list_item } from "./datasheet_block_list_item"
+import { datasheet_block_link } from "./datasheet_block_link"
+import { datasheet_block_table_row } from "./datasheet_block_table_row"
+import { datasheet_block_table_column_group } from "./datasheet_block_table_column_group"
+import { datasheet_block_pin } from "./datasheet_block_pin"
+import { datasheet_block_plot_series } from "./datasheet_block_plot_series"
+import { datasheet_block_schematic_element } from "./datasheet_block_schematic_element"
 
-/** An ordered content node; parent IDs and inline reference targets belong to the same document. */
-export interface DatasheetBlock {
-  type: "datasheet_block"
-  datasheet_block_id: string
-  datasheet_document_id: string
-  parent_datasheet_block_id?: string
-  order: number
-  name?: string
-  /** Resolved section, figure or table number, without its prefix. */
-  number?: string
-  content: DatasheetContent
-}
+const blocks = z.union([
+  datasheet_block_page,
+  datasheet_block_region,
+  datasheet_block_columns,
+  datasheet_block_group,
+  datasheet_block_section,
+  datasheet_block_header,
+  datasheet_block_contents,
+  datasheet_block_paragraph,
+  datasheet_block_code,
+  datasheet_block_list,
+  datasheet_block_links,
+  datasheet_block_equation,
+  datasheet_block_table,
+  datasheet_block_image,
+  datasheet_block_schematic,
+  datasheet_block_pinout,
+  datasheet_block_plot,
+  datasheet_block_contents_entry,
+  datasheet_block_text_run,
+  datasheet_block_list_item,
+  datasheet_block_link,
+  datasheet_block_table_row,
+  datasheet_block_table_column_group,
+  datasheet_block_pin,
+  datasheet_block_plot_series,
+  datasheet_block_schematic_element,
+])
 
-export const datasheet_block = z
-  .object({
-    type: z.literal("datasheet_block"),
-    datasheet_block_id:
-      getZodPrefixedIdWithDefault("datasheet_block").pipe(datasheet_label),
-    datasheet_document_id: datasheet_label,
-    parent_datasheet_block_id: datasheet_label.optional(),
-    order: z.number().int().nonnegative(),
-    name: datasheet_label.optional(),
-    number: datasheet_label.optional(),
-    content: datasheet_content,
-  })
-  .refine((b) => b.parent_datasheet_block_id !== b.datasheet_block_id, {
-    path: ["parent_datasheet_block_id"],
-    message: "A block cannot parent itself",
-  })
-  .describe(
-    "An ordered section, paragraph, table or figure in an authored datasheet.",
-  )
-
-export type DatasheetBlockInput = z.input<typeof datasheet_block>
-expectTypesMatch<DatasheetBlock, z.infer<typeof datasheet_block>>(true)
+export type DatasheetBlock = z.infer<typeof blocks>
+export type DatasheetBlockInput = z.input<typeof blocks>
+export type AnyDatasheetBlockSchema = z.ZodType<
+  DatasheetBlock,
+  z.ZodTypeDef,
+  DatasheetBlockInput
+>
+export const any_datasheet_block: AnyDatasheetBlockSchema = blocks
