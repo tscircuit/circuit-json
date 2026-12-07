@@ -1,5 +1,9 @@
 import { expect, test } from "bun:test"
-import { any_circuit_element, type SimulationIbisModelInput } from "../src"
+import {
+  any_circuit_element,
+  simulation_ibis_model,
+  type SimulationIbisModelInput,
+} from "../src"
 
 const references = {
   pullup_reference_source_port_id: "source_port_vcc",
@@ -30,6 +34,15 @@ test("simulation_ibis_model", () => {
   const record = any_circuit_element.parse(model)
   expect(record).toMatchObject(model)
 
+  const localAsset = {
+    project_relative_path: asset.project_relative_path,
+    mimetype: asset.mimetype,
+  }
+  expect(
+    simulation_ibis_model.parse({ ...model, ibis_model_asset: localAsset })
+      .ibis_model_asset,
+  ).toEqual(localAsset)
+
   for (const change of [
     {
       ibis_pin_name_to_model_name: undefined,
@@ -43,6 +56,7 @@ test("simulation_ibis_model", () => {
     expect(parses(change)).toBe(true)
 
   for (const change of [
+    { ibis_model_asset: { mimetype: "text/plain" } },
     { ibis_model_asset: { url: asset.url } },
     { ibis_model_asset: { url: "models/chip.ibs", mimetype: asset.mimetype } },
     {

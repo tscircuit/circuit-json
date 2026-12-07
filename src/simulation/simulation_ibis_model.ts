@@ -26,7 +26,7 @@ export const simulation_ibis_model = z
       .union([
         asset.extend({
           project_relative_path: ibisAssetPath,
-          url: ibisHttpUrl.or(ibisAssetPath),
+          url: ibisHttpUrl.or(ibisAssetPath).optional(),
         }),
         asset.extend({
           project_relative_path: z.never().optional(),
