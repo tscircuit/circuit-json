@@ -2,6 +2,7 @@ import { expect, test } from "bun:test"
 import {
   any_circuit_element,
   datasheet_block_plot,
+  datasheet_block_plot_series,
   datasheet_block_schematic,
   datasheet_block_schematic_element,
   datasheet_block_table,
@@ -153,5 +154,21 @@ test("dates and flat metadata, axis bounds and ticks are validated", () => {
   expect(datasheet_block_plot.safeParse(plot).success).toBe(true)
   expect(
     datasheet_block_plot.safeParse({ ...plot, y_ticks: [0, 6] }).success,
+  ).toBe(false)
+})
+
+test("plot samples pair corresponding X and Y values", () => {
+  const series = {
+    ...root,
+    type: "datasheet_block_plot_series",
+    parent_datasheet_block_id: "charge",
+    name: "VOUT",
+    x_values: [0, 1, 2],
+    y_values: [0, 3.16, 4.32],
+  }
+  expect(datasheet_block_plot_series.parse(series)).toMatchObject(series)
+  expect(
+    datasheet_block_plot_series.safeParse({ ...series, y_values: [0, 3.16] })
+      .success,
   ).toBe(false)
 })

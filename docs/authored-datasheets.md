@@ -20,7 +20,7 @@ Every block is a top-level Circuit JSON record. Its `type` determines its fields
 | Contents | Entries targeting section IDs |
 | Table | Rows of cell values and column groups with header spans. A row can start a titled group. |
 | List, links | List items or links |
-| Plot | Named series of XY samples |
+| Plot | Named series with paired `x_values` and `y_values` arrays |
 | Pinout | Pins with a number, name, electrical type, and description |
 | Schematic | One `datasheet_block_schematic_element` per native source or schematic record |
 

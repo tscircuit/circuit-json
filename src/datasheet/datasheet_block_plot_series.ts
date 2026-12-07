@@ -9,9 +9,16 @@ export const datasheet_block_plot_series = datasheet_child_fields
       "datasheet_block_plot_series",
     ).pipe(label),
     name: label,
-    points: z.array(z.tuple([z.number().finite(), z.number().finite()])).min(2),
+    x_values: z.array(z.number().finite()).min(2),
+    y_values: z.array(z.number().finite()).min(2),
   })
-  .describe("One named curve of ordered [x, y] samples.")
+  .refine(
+    (series) => series.x_values.length === series.y_values.length,
+    "Supply one Y value per X value",
+  )
+  .describe(
+    "One named curve. Values at matching array indices form one sample.",
+  )
 
 export type DatasheetBlockPlotSeries = z.infer<
   typeof datasheet_block_plot_series
