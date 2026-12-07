@@ -12,11 +12,12 @@ export interface SimulationPcbTransientChannelSimulation {
   duration_ms?: number
   allow_unrouted_traces: boolean
   /**
-   * Lateral distance in millimeters from the simulated traces within which
-   * copper is included in the coupled model. When omitted, the simulator uses
-   * its default.
+   * Maximum XY gap, in millimeters, between the bounding boxes of the channel
+   * copper and nearby copper. A gap at the limit is included. At zero, the
+   * boxes must touch or overlap. If omitted, the signal-integrity pipeline
+   * defaults to 32 mm.
    */
-  nearby_copper_distance?: Distance
+  nearby_copper_inclusion_distance?: Distance
   /**
    * Drive pattern for aggressors. Aggressors are output-capable pins coupled to
    * the simulation's channels, excluding the driver pins of all channels in
@@ -47,8 +48,8 @@ export const simulation_pcb_transient_channel_simulation = z
     bit_rate_bps: z.number().finite().positive(),
     duration_ms: ms.refine((value) => value > 0).optional(),
     allow_unrouted_traces: z.boolean(),
-    nearby_copper_distance: distance
-      .pipe(z.number().positive().finite())
+    nearby_copper_inclusion_distance: distance
+      .pipe(z.number().nonnegative().finite())
       .optional(),
     aggressor_pattern: z.string().trim().min(1).optional(),
     aggressor_disabled: z.boolean().optional(),

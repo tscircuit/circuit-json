@@ -36,25 +36,37 @@ test("channel simulations preserve optional aggressor controls", () => {
 
 test("channel simulations parse optional nearby copper distances in millimeters", () => {
   expect(any_circuit_element.parse(simulation)).not.toHaveProperty(
-    "nearby_copper_distance",
+    "nearby_copper_inclusion_distance",
   )
-  const expected = { ...simulation, nearby_copper_distance: 0.5 }
+  const expected = { ...simulation, nearby_copper_inclusion_distance: 0.5 }
   expect(any_circuit_element.parse(expected)).toStrictEqual(expected)
   expect(
     any_circuit_element.parse({
       ...simulation,
-      nearby_copper_distance: "500um",
+      nearby_copper_inclusion_distance: "500um",
     }),
   ).toStrictEqual(expected)
 })
 
-test.each([[0], [-1], [Infinity], [NaN]])(
+test.each([0, "0mm"])(
+  "channel simulations preserve a zero nearby copper inclusion distance from %p",
+  (input) => {
+    expect(
+      any_circuit_element.parse({
+        ...simulation,
+        nearby_copper_inclusion_distance: input,
+      }),
+    ).toHaveProperty("nearby_copper_inclusion_distance", 0)
+  },
+)
+
+test.each([[-1], [Infinity], [NaN], ["-1mm"], ["1e999mm"]])(
   "channel simulations reject nearby copper distance %p",
-  (nearby_copper_distance) => {
+  (nearby_copper_inclusion_distance) => {
     expect(
       simulation_pcb_transient_channel_simulation.safeParse({
         ...simulation,
-        nearby_copper_distance,
+        nearby_copper_inclusion_distance,
       }).success,
     ).toBe(false)
   },
