@@ -285,6 +285,9 @@ https://github.com/user-attachments/assets/2f28b7ba-689e-4d80-85b2-5bdef84b41f8
     - [SystemBlockGroup](#systemblockgroup)
     - [SystemBlockPage](#systemblockpage)
     - [SystemBlockRoutePoint](#systemblockroutepoint)
+  - [Datasheet Elements](#datasheet-elements)
+    - [DatasheetBlock](#datasheetblock)
+    - [DatasheetDocument](#datasheetdocument)
 
 <!-- toc:end -->
 
@@ -5764,6 +5767,46 @@ interface SystemBlockRoutePoint extends Point {
    * Both controls use the same absolute coordinates as the endpoints. */
 
   cubic_bezier_control_points?: [Point, Point]
+}
+```
+
+## Datasheet Elements
+
+### DatasheetBlock
+
+```typescript
+/** An ordered content node; parent IDs and inline reference targets belong to the same document. */
+interface DatasheetBlock {
+  type: "datasheet_block"
+  datasheet_block_id: string
+  datasheet_document_id: string
+  parent_datasheet_block_id?: string
+  order: number
+  name?: string
+  /** Resolved section, figure or table number, without its prefix. */
+  number?: string
+  content: DatasheetContent
+}
+```
+
+### DatasheetDocument
+
+```typescript
+/** A printable document containing ordered datasheet blocks. */
+interface DatasheetDocument {
+  type: "datasheet_document"
+  datasheet_document_id: string
+  name?: string
+  part: string
+  title: string
+  subtitle?: string
+  revision: string
+  date: string
+  author?: string
+  logo?: { src: string; alt: string; href?: string }
+  source?: { code: string; edition: string; url: string }
+  paper_size: "letter" | "a4"
+  section_numbering: "decimal" | "none"
 }
 ```
 

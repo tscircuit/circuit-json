@@ -1,18 +1,21 @@
 import { z } from "zod"
 import * as cad from "./cad"
-import { datasheet_document, datasheet_block } from "./datasheet"
+import * as ds from "./datasheet"
 import * as drawings from "./drawing"
 import * as pcb from "./pcb"
-import * as sch from "./schematic"
+import { schematic_element_schemas } from "./schematic/element_schemas"
 import * as sim from "./simulation"
-import * as src from "./source"
+import { source_element_schemas } from "./source/element_schemas"
+import { unknown_error_finding_part } from "./source"
 import * as system_block from "./system_block"
 import {
   expectStringUnionsMatch,
   expectTypesMatch,
 } from "./utils/expect-types-match"
 
-const circuitElementSchemas = [
+export const any_circuit_element = z.union([
+  ds.datasheet_document,
+  ds.datasheet_block,
   system_block.system_block_page,
   system_block.system_block_group,
   system_block.system_block_component,
@@ -30,59 +33,12 @@ const circuitElementSchemas = [
   drawings.drawing_table,
   drawings.drawing_table_cell,
   drawings.drawing_balloon,
-  src.source_runtime_error,
+  ...source_element_schemas,
   // TODO source_config
   // TODO pcb_config
   // TODO schematic_config
   // TODO schematic_group
-  src.source_datasheet,
-  src.source_trace,
-  src.source_bus,
-  src.source_port,
-  src.source_component_internal_connection,
-  src.any_source_component,
-  src.source_net,
-  src.source_group,
-  src.source_simple_chip,
-  src.source_simple_capacitor,
-  src.source_simple_diode,
-  src.source_simple_led,
-  src.source_simple_resistor,
-  src.source_simple_power_source,
-  src.source_simple_battery,
-  src.source_simple_inductor,
-  src.source_simple_pin_header,
-  src.source_simple_pinout,
-  src.source_simple_resonator,
-  src.source_simple_switch,
-  src.source_simple_transistor,
-  src.source_simple_test_point,
-  src.source_simple_mosfet,
-  src.source_simple_op_amp,
-  src.source_simple_potentiometer,
-  src.source_simple_push_button,
-  src.source_pcb_ground_plane,
-  src.source_manually_placed_via,
-  src.source_laser_engraving_text,
-  src.source_board,
-  src.source_project_metadata,
-  src.source_invalid_component_property_error,
-  src.source_trace_not_connected_error,
-  src.source_pin_missing_trace_warning,
-  src.source_unnamed_trace_warning,
-  src.source_confusing_net_name_warning,
-  src.source_missing_manufacturer_part_number_warning,
-  src.source_component_availability_warning,
-  src.source_refdes_convention_warning,
-  src.source_no_power_pin_defined_warning,
-  src.source_no_ground_pin_defined_warning,
-  src.source_component_pins_underspecified_warning,
-  src.source_pin_must_be_connected_error,
-  src.unknown_error_finding_part,
-  src.source_part_not_found_warning,
-  src.source_i2c_misconfigured_error,
-  src.source_component_misconfigured_error,
-  src.source_ambiguous_port_reference,
+  unknown_error_finding_part,
   pcb.pcb_component,
   pcb.pcb_debug_object,
   pcb.pcb_hole,
@@ -169,33 +125,7 @@ const circuitElementSchemas = [
   pcb.pcb_courtyard_polygon,
   pcb.pcb_courtyard_circle,
   pcb.pcb_courtyard_pill,
-  sch.schematic_box,
-  sch.schematic_text,
-  sch.schematic_line,
-  sch.schematic_rect,
-  sch.schematic_circle,
-  sch.schematic_arc,
-  sch.schematic_component,
-  sch.schematic_symbol,
-  sch.schematic_port,
-  sch.schematic_trace,
-  sch.schematic_path,
-  sch.schematic_error,
-  sch.schematic_layout_error,
-  sch.schematic_net_label,
-  sch.schematic_debug_object,
-  sch.schematic_voltage_probe,
-  sch.schematic_manual_edit_conflict_warning,
-  sch.schematic_component_overlap_warning,
-  sch.schematic_component_styling_warning,
-  sch.schematic_sheet_styling_warning,
-  sch.schematic_missing_sheet_warning,
-  sch.schematic_element_outside_sheet_warning,
-  sch.schematic_graphic,
-  sch.schematic_group,
-  sch.schematic_sheet,
-  sch.schematic_table,
-  sch.schematic_table_cell,
+  ...schematic_element_schemas,
   cad.cad_component,
   cad.cad_assembly_bom_item,
   cad.cad_explosion_stage,
@@ -238,23 +168,12 @@ const circuitElementSchemas = [
   sim.simulation_unknown_experiment_error,
   sim.simulation_op_amp,
   sim.simulation_spice_subcircuit,
-] as const
-
-type CircuitElementSchemas = [
-  ...typeof circuitElementSchemas,
-  typeof datasheet_document,
-  typeof datasheet_block,
-]
-export const any_circuit_element: z.ZodUnion<CircuitElementSchemas> = z.union([
-  ...circuitElementSchemas,
-  datasheet_document,
-  datasheet_block,
 ])
 
 /**
  * @deprecated use any_circuit_element instead
  */
-export const any_soup_element: typeof any_circuit_element = any_circuit_element
+export const any_soup_element = any_circuit_element
 
 export type AnyCircuitElement = z.infer<typeof any_circuit_element>
 export type AnyCircuitElementInput = z.input<typeof any_circuit_element>

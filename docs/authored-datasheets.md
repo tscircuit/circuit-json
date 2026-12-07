@@ -36,3 +36,5 @@ A `datasheet_document` owns a tree of `datasheet_block` elements. Consumers sele
 The content discriminator covers pages, regions, columns, groups, headings, rich text, references, tables, equations, images, schematics, plots, and pinouts. Coordinates for page regions and row heights use print points (1/72 inch) measured from the top left. Schematic viewports use schematic coordinates. Each schematic figure owns its own native source and schematic elements with figure-local IDs. Plot axes carry resolved domains and ticks. Numbering, contents entries, and internal references are resolved before rendering.
 
 `source_datasheet` independently associates a manufacturer datasheet with an electronic part.
+
+When parsing new records, the document and block validators generate prefixed IDs for omitted primary keys. Supply explicit IDs for records that other blocks reference. A schematic figure uses the same source and schematic validators as top-level records, including unit conversion and ID defaults.

@@ -3,6 +3,9 @@ import {
   any_circuit_element,
   datasheet_block,
   datasheet_document,
+  datasheet_schematic_element,
+  type DatasheetBlockInput,
+  type DatasheetDocumentInput,
 } from "../src"
 
 const document = {
@@ -122,6 +125,80 @@ test("table grouping and axes have usable geometry", () => {
     datasheet_block.safeParse({
       ...block,
       content: { ...plot, x_axis: { ...axis, domain: [1, 1] } },
+    }).success,
+  ).toBe(false)
+})
+
+test("authored records generate IDs and keep explicit reference targets", () => {
+  const input: DatasheetDocumentInput = {
+    type: "datasheet_document",
+    part: "NE555",
+    title: "Precision timer",
+    revision: "A",
+    date: "2026-12-06",
+    paper_size: "letter",
+    section_numbering: "decimal",
+  }
+  const doc = datasheet_document.parse(input)
+  expect(doc.datasheet_document_id).toMatch(/^datasheet_document_/)
+  const element: DatasheetBlockInput = {
+    type: "datasheet_block",
+    datasheet_document_id: doc.datasheet_document_id,
+    order: 0,
+    content: { kind: "code", text: "help" },
+  }
+  expect(datasheet_block.parse(element).datasheet_block_id).toMatch(
+    /^datasheet_block_/,
+  )
+  expect(
+    datasheet_block.parse({ ...element, datasheet_block_id: "commands" })
+      .datasheet_block_id,
+  ).toBe("commands")
+})
+
+test("figure elements apply the same native schema and units as top-level elements", () => {
+  const pot = {
+    type: "source_component",
+    ftype: "simple_potentiometer",
+    source_component_id: "knob",
+    name: "R1",
+    max_resistance: "10k",
+  }
+  const line = {
+    type: "schematic_line",
+    schematic_line_id: "L1",
+    x1: "1mm",
+    y1: 0,
+    x2: 2,
+    y2: 3,
+  }
+  const metadata = {
+    type: "source_datasheet",
+    source_datasheet_id: "spec",
+    manufacturer_part_number: "R1",
+    datasheet_pdf_urls: [],
+  }
+  const records = [pot, line, metadata]
+  const topLevel = records.map((item) => any_circuit_element.parse(item))
+  expect(topLevel[0]).toMatchObject({ max_resistance: 10000 })
+  expect(topLevel[1]).toMatchObject({ x1: 1, is_dashed: false })
+  const figure = datasheet_block.parse({
+    ...block,
+    content: {
+      kind: "schematic",
+      alt: "Level control",
+      size: "regular",
+      circuit_json: records,
+    },
+  })
+  expect(figure.content).toMatchObject({
+    kind: "schematic",
+    circuit_json: topLevel,
+  })
+  expect(
+    datasheet_schematic_element.safeParse({
+      type: "pcb_board",
+      pcb_board_id: "board",
     }).success,
   ).toBe(false)
 })
