@@ -38,11 +38,19 @@ test("simulation_ibis_model", () => {
     { ibis_model_asset: { ...asset, url: "../models/chip.ibs" } },
     { ibis_model_asset: { ...asset, url: "assets/vendor models/chip.ibs" } },
     { ibis_model_asset: { ...asset, project_relative_path: "./chip.ibs" } },
+    { ibis_model_asset: { url: asset.url, mimetype: asset.mimetype } },
   ])
     expect(parses(change)).toBe(true)
 
   for (const change of [
     { ibis_model_asset: { url: asset.url } },
+    { ibis_model_asset: { url: "models/chip.ibs", mimetype: asset.mimetype } },
+    {
+      ibis_model_asset: {
+        url: "file:///models/chip.ibs",
+        mimetype: asset.mimetype,
+      },
+    },
     { ibis_pin_name_to_source_port_id: {} },
     { ibis_pin_name_to_model_name: { A1: "OUTPUT", B2: "OUTPUT" } },
     { ibis_pin_name_to_model_name: { toString: "OUTPUT" } },
