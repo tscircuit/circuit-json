@@ -6,6 +6,7 @@ import * as sch from "./schematic"
 import * as sim from "./simulation"
 import * as src from "./source"
 import * as system_block from "./system_block"
+import { timing_diagram } from "./timing/timing_diagram"
 import {
   expectStringUnionsMatch,
   expectTypesMatch,
@@ -207,6 +208,7 @@ export const any_circuit_element = z.union([
   cad.cad_explosion_collision_error,
   cad.cad_explosion_collision_check_warning,
   cad.cad_laser_engraving_text,
+  timing_diagram,
   sim.simulation_voltage_source,
   sim.simulation_current_source,
   sim.simulation_experiment,
