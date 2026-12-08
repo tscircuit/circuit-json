@@ -154,6 +154,5 @@ Both fields are optional, with no schema defaults or aliases. Existing records
 require no migration: omitted fields keep the renderer's signal/power theme.
 Explicit connection styles take precedence over renderer-wide color overrides.
 
-Pages may specify `density` ("standard" or "compact") for text presentation.
 Components may specify `fill` as #RGB or #RRGGBB. Omitted fields use the
-renderer defaults. Both modes carry final block bounds and routed geometry.
+renderer defaults.
