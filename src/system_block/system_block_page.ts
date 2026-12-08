@@ -8,6 +8,7 @@ export const system_block_page = z
     system_block_page_id: system_block_id,
     name: system_block_id.optional(),
     display_name: z.string().optional(),
+    density: z.enum(["standard", "compact"]).optional(),
     description: z.string().optional(),
     width: z.number().finite().positive(),
     height: z.number().finite().positive(),
@@ -22,6 +23,7 @@ export interface SystemBlockPage {
   system_block_page_id: string
   name?: string
   display_name?: string
+  density?: "standard" | "compact"
   description?: string
   /** Positive resolved dimensions in diagram mm. */
   width: number

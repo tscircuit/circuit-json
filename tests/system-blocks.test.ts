@@ -374,3 +374,17 @@ test("explicit connection presentation round-trips without changing classificati
       .success,
   ).toBe(false)
 })
+
+test("compact page density and box fill survive public union parsing", () => {
+  expect(any_circuit_element.parse({ ...page, density: "compact" })).toEqual({
+    ...page,
+    density: "compact",
+  })
+  expect(any_circuit_element.parse({ ...component, fill: "#fdf1df" })).toEqual({
+    ...component,
+    fill: "#fdf1df",
+  })
+  expect(
+    system_block_component.safeParse({ ...component, fill: "none" }).success,
+  ).toBe(false)
+})
