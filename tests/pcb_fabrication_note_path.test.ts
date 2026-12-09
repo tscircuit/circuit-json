@@ -44,3 +44,11 @@ test("fabrication fill flags must be booleans", () => {
     ).toBe(false)
   }
 })
+
+test("fabrication paths keep their pcb_group_id", () => {
+  const parsed = pcb_fabrication_note_path.parse({
+    ...path,
+    pcb_group_id: "pcb_group_0",
+  })
+  expect(parsed.pcb_group_id).toBe("pcb_group_0")
+})

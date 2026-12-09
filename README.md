@@ -2336,6 +2336,7 @@ interface PcbFabricationNotePath {
   /** Omitted for board/panel-level annotations, matching standalone silkscreen ownership. */
   pcb_component_id?: string
   pcb_panel_id?: string
+  pcb_group_id?: string
   subcircuit_id?: string
   layer: LayerRef
   route: Point[]
