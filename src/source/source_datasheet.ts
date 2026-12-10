@@ -7,6 +7,7 @@ export interface SourceDatasheet {
   source_datasheet_id: string
   manufacturer_part_number: string
   datasheet_pdf_urls: string[]
+  footprinter_string?: string
   description?: string
 }
 
@@ -15,6 +16,7 @@ export const source_datasheet = z.object({
   source_datasheet_id: z.string(),
   manufacturer_part_number: z.string(),
   datasheet_pdf_urls: z.array(z.string().url()),
+  footprinter_string: z.string().optional(),
   description: z.string().optional(),
 })
 

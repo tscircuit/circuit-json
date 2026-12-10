@@ -61,3 +61,14 @@ test("rejects invalid PDF URLs and non-string descriptions", () => {
     source_datasheet.safeParse({ ...datasheet, description: null }).success,
   ).toBe(false)
 })
+
+test("an optional reference footprint survives Circuit JSON parsing", () => {
+  const value = { ...datasheet, footprinter_string: "qfn56" }
+  expect(any_circuit_element.parse(value)).toEqual(value)
+  expect(source_datasheet.parse(datasheet)).not.toHaveProperty(
+    "footprinter_string",
+  )
+  expect(
+    source_datasheet.safeParse({ ...value, footprinter_string: 42 }).success,
+  ).toBe(false)
+})
