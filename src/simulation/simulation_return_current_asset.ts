@@ -6,7 +6,7 @@ function createSimulationReturnCurrentAssetSchema(
 ) {
   return asset
     .extend({
-      project_relative_path: z.string().min(1),
+      project_relative_path: z.string(),
       url: z.string().url(),
     })
     .superRefine((value, context) => {

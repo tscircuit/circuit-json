@@ -8,11 +8,10 @@ export const simulation_pcb_return_current_result = z
     simulation_pcb_return_current_result_id: getZodPrefixedIdWithDefault(
       "simulation_pcb_return_current_result",
     ),
-    simulation_experiment_id: z.string().min(1),
-    pcb_board_id: z.string().min(1),
+    simulation_experiment_id: z.string(),
+    pcb_board_id: z.string(),
     simulation_return_current_excitation_ids: z
-      .array(z.string().min(1))
-      .min(1)
+      .array(z.string())
       .refine(
         (ids) => new Set(ids).size === ids.length,
         "Excitation IDs must be unique",

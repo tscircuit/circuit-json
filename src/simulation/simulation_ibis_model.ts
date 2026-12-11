@@ -3,7 +3,6 @@ import { asset, getZodPrefixedIdWithDefault } from "src/common"
 
 const ibisAssetPath = z
   .string()
-  .min(1)
   .regex(/^(?!\s|[a-z][a-z\d+.-]*:|[/\\])[^\\\u0000-\u001f\u007f]+$/i)
 
 export const simulation_ibis_model = z
@@ -12,7 +11,7 @@ export const simulation_ibis_model = z
     simulation_ibis_model_id: getZodPrefixedIdWithDefault(
       "simulation_ibis_model",
     ),
-    source_component_id: z.string().min(1),
+    source_component_id: z.string(),
     // Consumers must still apply their own fetch policy to prevent SSRF.
     ibis_model_asset: asset
       .extend({
@@ -28,10 +27,9 @@ export const simulation_ibis_model = z
       ),
     ibis_component_name: z
       .string()
-      .min(1)
       .describe("Name of the [Component] section in the IBIS file"),
     ibis_pin_name_to_source_port_id: z
-      .record(z.string().min(1), z.string().min(1))
+      .record(z.string(), z.string())
       .refine(
         (pins) => Object.keys(pins).length > 0,
         "At least one physical IBIS pin is required",
@@ -40,20 +38,20 @@ export const simulation_ibis_model = z
         "Maps pin names from the IBIS [Pin] table, such as A1 or 12, to physical source_port_id values",
       ),
     ibis_pin_name_to_model_name: z
-      .record(z.string().min(1), z.string().min(1))
+      .record(z.string(), z.string())
       .optional()
       .describe(
         "Maps an IBIS pin name to the selected [Model] name when its [Model Selector] has multiple buffers",
       ),
     ibis_pin_name_to_reference_source_port_ids: z
       .record(
-        z.string().min(1),
+        z.string(),
         z.object({
-          pullup_reference_source_port_id: z.string().min(1).optional(),
-          pulldown_reference_source_port_id: z.string().min(1).optional(),
-          power_clamp_reference_source_port_id: z.string().min(1).optional(),
-          ground_clamp_reference_source_port_id: z.string().min(1).optional(),
-          external_reference_source_port_id: z.string().min(1).optional(),
+          pullup_reference_source_port_id: z.string().optional(),
+          pulldown_reference_source_port_id: z.string().optional(),
+          power_clamp_reference_source_port_id: z.string().optional(),
+          ground_clamp_reference_source_port_id: z.string().optional(),
+          external_reference_source_port_id: z.string().optional(),
         }),
       )
       .optional()

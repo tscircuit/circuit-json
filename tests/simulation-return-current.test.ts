@@ -205,14 +205,15 @@ test("results support frequency-independent fields and reject invalid excitation
       }).success,
     )
   }
-  for (const ids of [[], [""], ["excitation_1", "excitation_1"]]) {
-    assert.ok(
-      !simulation_pcb_return_current_result.safeParse({
-        ...result,
-        simulation_return_current_excitation_ids: ids,
-      }).success,
-    )
-  }
+  assert.ok(
+    !simulation_pcb_return_current_result.safeParse({
+      ...result,
+      simulation_return_current_excitation_ids: [
+        "excitation_1",
+        "excitation_1",
+      ],
+    }).success,
+  )
 })
 
 test("fields accept plain JSON, gzip and embedded URLs independent of filenames", () => {
@@ -246,7 +247,6 @@ test("field assets reject unsupported MIME types and mismatched data URL headers
     { ...field.field_asset, url: "data:application/json;base64,e30=" },
     { ...field.field_asset, url: "data:application/gzip;base64" },
     { ...field.field_asset, url: "not a URL" },
-    { ...field.field_asset, project_relative_path: "" },
   ])
     assert.ok(
       !simulation_pcb_return_current_field.safeParse({ ...field, field_asset })

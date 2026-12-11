@@ -44,14 +44,14 @@ export const simulation_pcb_transient_channel_simulation = z
     simulation_pcb_transient_channel_simulation_id: getZodPrefixedIdWithDefault(
       "simulation_pcb_transient_channel_simulation",
     ),
-    name: z.string().min(1).optional(),
+    name: z.string().optional(),
     bit_rate_bps: z.number().finite().positive(),
     duration_ms: ms.refine((value) => value > 0).optional(),
     allow_unrouted_traces: z.boolean(),
     nearby_copper_inclusion_distance: distance
       .pipe(z.number().nonnegative().finite())
       .optional(),
-    aggressor_pattern: z.string().trim().min(1).optional(),
+    aggressor_pattern: z.string().trim().optional(),
     aggressor_disabled: z.boolean().optional(),
   })
   .describe("Defines a PCB transient channel simulation run")

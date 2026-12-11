@@ -15,14 +15,14 @@ export type SignalEndpoint =
 export const signal_endpoint = z
   .union([
     z.object({
-      source_port_id: z.string().min(1),
-      ibis_model_name: z.string().min(1).optional(),
+      source_port_id: z.string(),
+      ibis_model_name: z.string().optional(),
     }),
     z.object({
-      p_source_port_id: z.string().min(1),
-      n_source_port_id: z.string().min(1),
-      p_ibis_model_name: z.string().min(1).optional(),
-      n_ibis_model_name: z.string().min(1).optional(),
+      p_source_port_id: z.string(),
+      n_source_port_id: z.string(),
+      p_ibis_model_name: z.string().optional(),
+      n_ibis_model_name: z.string().optional(),
     }),
   ])
   .refine(
@@ -58,12 +58,12 @@ export const simulation_pcb_driver_receiver_channel = z
     simulation_pcb_driver_receiver_channel_id: getZodPrefixedIdWithDefault(
       "simulation_pcb_driver_receiver_channel",
     ),
-    simulation_pcb_transient_channel_simulation_id: z.string().min(1),
-    name: z.string().min(1),
+    simulation_pcb_transient_channel_simulation_id: z.string(),
+    name: z.string(),
     driver: signal_endpoint,
-    receivers: z.array(signal_endpoint).min(1),
+    receivers: z.array(signal_endpoint),
     bit_rate_bps: z.number().finite().positive(),
-    pattern: z.string().min(1),
+    pattern: z.string(),
     seed: z.number().finite().int().positive().optional(),
     offset_ms: ms.refine((value) => value >= 0),
     driver_disabled: z.boolean().optional(),

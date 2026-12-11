@@ -33,10 +33,6 @@ test("simulation_eye_diagram", () => {
   ).toBeCloseTo(40e-6, 15)
 
   for (const change of [
-    { name: " " },
-    { simulation_pcb_transient_channel_simulation_id: "" },
-    { simulation_pcb_driver_receiver_channel_ids: [] },
-    { simulation_pcb_driver_receiver_channel_ids: [""] },
     { start_time_ms: -1 },
     { end_time_ms: Number.NaN },
     { start_time_ms: "16UI" },

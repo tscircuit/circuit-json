@@ -8,7 +8,7 @@ const marker_base = z.object({
   simulation_pcb_return_current_marker_id: getZodPrefixedIdWithDefault(
     "simulation_pcb_return_current_marker",
   ),
-  simulation_pcb_return_current_result_id: z.string().min(1),
+  simulation_pcb_return_current_result_id: z.string(),
   role: z.enum([
     "signal_source",
     "signal_load",
@@ -26,12 +26,12 @@ export const simulation_pcb_return_current_marker = z
   .discriminatedUnion("target_type", [
     marker_base.extend({
       target_type: z.literal("pcb_port"),
-      pcb_port_id: z.string().min(1),
+      pcb_port_id: z.string(),
       layer: layer_ref,
     }),
     marker_base.extend({
       target_type: z.literal("pcb_via"),
-      pcb_via_id: z.string().min(1),
+      pcb_via_id: z.string(),
       from_layer: layer_ref,
       to_layer: layer_ref,
     }),
