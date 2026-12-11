@@ -2,7 +2,7 @@ import { z } from "zod"
 import { expectTypesMatch } from "src/utils/expect-types-match"
 
 export const asset = z.object({
-  project_relative_path: z.string().optional(),
+  project_relative_path: z.string(),
   url: z.string(),
   mimetype: z.string(),
 })

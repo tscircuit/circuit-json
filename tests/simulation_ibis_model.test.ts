@@ -35,7 +35,6 @@ test("simulation_ibis_model", () => {
       ibis_pin_name_to_model_name: undefined,
       ibis_pin_name_to_reference_source_port_ids: {},
     },
-    { ibis_model_asset: { url: asset.url, mimetype: asset.mimetype } },
   ])
     expect(parses(change)).toBe(true)
 
