@@ -32,7 +32,6 @@ export const simulation_eye_diagram = z
     start_time_ms: ms.refine((value) => value >= 0).optional(),
     end_time_ms: ms.refine((value) => value > 0).optional(),
   })
-  .strict()
   .refine(
     (eye) =>
       eye.start_time_ms === undefined ||

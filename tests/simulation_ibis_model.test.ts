@@ -47,11 +47,6 @@ test("simulation_ibis_model", () => {
     { ibis_pin_name_to_model_name: { A1: "OUTPUT", B2: "OUTPUT" } },
     { ibis_pin_name_to_model_name: { toString: "OUTPUT" } },
     { ibis_pin_name_to_reference_source_port_ids: { B2: references } },
-    {
-      ibis_pin_name_to_reference_source_port_ids: {
-        A1: { invalid_reference_source_port_id: "source_port_vcc" },
-      },
-    },
     ...[
       "javascript:alert(1)",
       "JaVaScRiPt:alert(1)",

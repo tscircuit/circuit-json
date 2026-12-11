@@ -48,22 +48,19 @@ export const simulation_ibis_model = z
     ibis_pin_name_to_reference_source_port_ids: z
       .record(
         z.string().min(1),
-        z
-          .object({
-            pullup_reference_source_port_id: z.string().min(1).optional(),
-            pulldown_reference_source_port_id: z.string().min(1).optional(),
-            power_clamp_reference_source_port_id: z.string().min(1).optional(),
-            ground_clamp_reference_source_port_id: z.string().min(1).optional(),
-            external_reference_source_port_id: z.string().min(1).optional(),
-          })
-          .strict(),
+        z.object({
+          pullup_reference_source_port_id: z.string().min(1).optional(),
+          pulldown_reference_source_port_id: z.string().min(1).optional(),
+          power_clamp_reference_source_port_id: z.string().min(1).optional(),
+          ground_clamp_reference_source_port_id: z.string().min(1).optional(),
+          external_reference_source_port_id: z.string().min(1).optional(),
+        }),
       )
       .optional()
       .describe(
         "Maps each IBIS signal pin name to the physical source ports used as its buffer supply/clamp references",
       ),
   })
-  .strict()
   .superRefine((model, context) => {
     const boundPins = new Set(
       Object.keys(model.ibis_pin_name_to_source_port_id),

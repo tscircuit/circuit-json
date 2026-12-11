@@ -36,12 +36,10 @@ export const simulation_pcb_transient_channel_result = z
     simulation_pcb_transient_channel_simulation_id: z.string().min(1),
     conductors: z
       .array(
-        z
-          .object({
-            simulation_pcb_driver_receiver_channel_id: z.string().min(1),
-            source_port_id: z.string().min(1),
-          })
-          .strict(),
+        z.object({
+          simulation_pcb_driver_receiver_channel_id: z.string().min(1),
+          source_port_id: z.string().min(1),
+        }),
       )
       .min(1),
     matrices: z

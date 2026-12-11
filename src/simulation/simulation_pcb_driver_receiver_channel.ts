@@ -14,20 +14,16 @@ export type SignalEndpoint =
 
 export const signal_endpoint = z
   .union([
-    z
-      .object({
-        source_port_id: z.string().min(1),
-        ibis_model_name: z.string().min(1).optional(),
-      })
-      .strict(),
-    z
-      .object({
-        p_source_port_id: z.string().min(1),
-        n_source_port_id: z.string().min(1),
-        p_ibis_model_name: z.string().min(1).optional(),
-        n_ibis_model_name: z.string().min(1).optional(),
-      })
-      .strict(),
+    z.object({
+      source_port_id: z.string().min(1),
+      ibis_model_name: z.string().min(1).optional(),
+    }),
+    z.object({
+      p_source_port_id: z.string().min(1),
+      n_source_port_id: z.string().min(1),
+      p_ibis_model_name: z.string().min(1).optional(),
+      n_ibis_model_name: z.string().min(1).optional(),
+    }),
   ])
   .refine(
     (endpoint) =>
@@ -72,7 +68,6 @@ export const simulation_pcb_driver_receiver_channel = z
     offset_ms: ms.refine((value) => value >= 0),
     driver_disabled: z.boolean().optional(),
   })
-  .strict()
   .refine(
     (signal) =>
       signal.receivers.every(
