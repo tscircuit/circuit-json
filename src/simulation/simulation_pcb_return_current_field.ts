@@ -9,9 +9,9 @@ export const simulation_pcb_return_current_field = z
     simulation_pcb_return_current_field_id: getZodPrefixedIdWithDefault(
       "simulation_pcb_return_current_field",
     ),
-    simulation_pcb_return_current_result_id: z.string().min(1),
+    simulation_pcb_return_current_result_id: z.string(),
     layer: layer_ref,
-    source_net_id: z.string().min(1),
+    source_net_id: z.string(),
     field_type: z.enum(["real", "complex_phasor"]),
     min_x: z.number().finite(),
     min_y: z.number().finite(),

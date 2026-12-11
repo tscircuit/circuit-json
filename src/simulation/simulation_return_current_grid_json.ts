@@ -2,7 +2,7 @@ import { z } from "zod"
 import { expectTypesMatch } from "../utils/expect-types-match"
 import type { SimulationPcbReturnCurrentField } from "./simulation_pcb_return_current_field"
 
-const channel = z.array(z.number().finite().nullable()).min(1)
+const channel = z.array(z.number().finite().nullable())
 
 /**
  * Decoded simulation_return_current_grid_json_v1. Channels are row-major from bottom-left,

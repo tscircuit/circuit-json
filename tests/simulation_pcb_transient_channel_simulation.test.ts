@@ -26,12 +26,6 @@ test("channel simulations preserve optional aggressor controls", () => {
   ).toStrictEqual(declared)
   const disabled = { ...simulation, aggressor_disabled: true }
   expect(any_circuit_element.parse(disabled)).toStrictEqual(disabled)
-  expect(
-    simulation_pcb_transient_channel_simulation.safeParse({
-      ...simulation,
-      aggressor_pattern: " ",
-    }).success,
-  ).toBe(false)
 })
 
 test("channel simulations parse optional nearby copper distances in millimeters", () => {

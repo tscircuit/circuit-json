@@ -33,28 +33,22 @@ export const simulation_pcb_transient_channel_result = z
     simulation_pcb_transient_channel_result_id: getZodPrefixedIdWithDefault(
       "simulation_pcb_transient_channel_result",
     ),
-    simulation_pcb_transient_channel_simulation_id: z.string().min(1),
-    conductors: z
-      .array(
-        z
-          .object({
-            simulation_pcb_driver_receiver_channel_id: z.string().min(1),
-            source_port_id: z.string().min(1),
-          })
-          .strict(),
-      )
-      .min(1),
-    matrices: z
-      .array(
-        z.object({
-          frequency_hz: z.number().finite().positive(),
-          resistance_ohms: matrix,
-          inductance_henries: matrix,
-          capacitance_farads: matrix,
-          conductance_siemens: matrix,
-        }),
-      )
-      .min(1),
+    simulation_pcb_transient_channel_simulation_id: z.string(),
+    conductors: z.array(
+      z.object({
+        simulation_pcb_driver_receiver_channel_id: z.string(),
+        source_port_id: z.string(),
+      }),
+    ),
+    matrices: z.array(
+      z.object({
+        frequency_hz: z.number().finite().positive(),
+        resistance_ohms: matrix,
+        inductance_henries: matrix,
+        capacitance_farads: matrix,
+        conductance_siemens: matrix,
+      }),
+    ),
   })
   .superRefine((result, context) => {
     const size = result.conductors.length

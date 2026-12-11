@@ -16,9 +16,9 @@ export const simulation_return_current_excitation = z
     simulation_return_current_excitation_id: getZodPrefixedIdWithDefault(
       "simulation_return_current_excitation",
     ),
-    simulation_experiment_id: z.string().min(1),
-    pcb_trace_id: z.string().min(1),
-    ground_source_net_id: z.string().min(1),
+    simulation_experiment_id: z.string(),
+    pcb_trace_id: z.string(),
+    ground_source_net_id: z.string(),
     current: z.number().finite(),
     return_source: simulation_return_current_contact,
     return_sink: simulation_return_current_contact,

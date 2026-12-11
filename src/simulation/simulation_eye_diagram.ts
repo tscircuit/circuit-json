@@ -23,16 +23,12 @@ export const simulation_eye_diagram = z
     simulation_eye_diagram_id: getZodPrefixedIdWithDefault(
       "simulation_eye_diagram",
     ),
-    name: z.string().trim().min(1),
-    simulation_pcb_transient_channel_simulation_id: z.string().min(1),
-    simulation_pcb_driver_receiver_channel_ids: z
-      .array(z.string().min(1))
-      .min(1)
-      .optional(),
+    name: z.string().trim(),
+    simulation_pcb_transient_channel_simulation_id: z.string(),
+    simulation_pcb_driver_receiver_channel_ids: z.array(z.string()).optional(),
     start_time_ms: ms.refine((value) => value >= 0).optional(),
     end_time_ms: ms.refine((value) => value > 0).optional(),
   })
-  .strict()
   .refine(
     (eye) =>
       eye.start_time_ms === undefined ||
