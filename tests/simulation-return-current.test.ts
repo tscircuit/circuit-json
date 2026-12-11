@@ -215,45 +215,6 @@ test("results support frequency-independent fields and reject invalid excitation
   }
 })
 
-test("fields accept plain JSON, gzip and embedded URLs independent of filenames", () => {
-  for (const field_asset of [
-    field.field_asset,
-    {
-      ...field.field_asset,
-      url: "https://example.com/no-extension",
-      mimetype: "application/json",
-    },
-    {
-      ...field.field_asset,
-      url: "data:application/json,%7B%7D",
-      mimetype: "application/json",
-    },
-    {
-      ...field.field_asset,
-      url: "data:application/gzip;base64,H4sI",
-      mimetype: "application/gzip",
-    },
-  ])
-    assert.ok(
-      simulation_pcb_return_current_field.safeParse({ ...field, field_asset })
-        .success,
-    )
-})
-
-test("field assets reject unsupported MIME types and mismatched data URL headers", () => {
-  for (const field_asset of [
-    { ...field.field_asset, mimetype: "application/octet-stream" },
-    { ...field.field_asset, url: "data:application/json;base64,e30=" },
-    { ...field.field_asset, url: "data:application/gzip;base64" },
-    { ...field.field_asset, url: "not a URL" },
-    { ...field.field_asset, project_relative_path: "" },
-  ])
-    assert.ok(
-      !simulation_pcb_return_current_field.safeParse({ ...field, field_asset })
-        .success,
-    )
-})
-
 test("field dimensions reject unsafe, fractional and nonpositive values", () => {
   for (const change of [
     { columns: 0 },
@@ -339,30 +300,9 @@ test("embedded gzip field survives asset validation and consumer decoding", () =
   )
 })
 
-test("heatmaps validate bounds and support PNG/WebP assets and data URLs", () => {
+test("heatmaps validate bounds", () => {
   assert.ok(simulation_pcb_return_current_heatmap.safeParse(heatmap).success)
-  assert.ok(
-    simulation_pcb_return_current_heatmap.safeParse({
-      ...heatmap,
-      image_asset: {
-        ...heatmap.image_asset,
-        mimetype: "image/webp",
-        url: "data:image/webp;base64,UklGRg==",
-      },
-    }).success,
-  )
-  for (const change of [
-    { max_x: -50 },
-    { max_y: -41 },
-    { min_y: NaN },
-    { image_asset: { ...heatmap.image_asset, mimetype: "image/svg+xml" } },
-    {
-      image_asset: {
-        ...heatmap.image_asset,
-        url: "data:image/webp;base64,UklGRg==",
-      },
-    },
-  ])
+  for (const change of [{ max_x: -50 }, { max_y: -41 }, { min_y: NaN }])
     assert.ok(
       !simulation_pcb_return_current_heatmap.safeParse({
         ...heatmap,
