@@ -35,3 +35,9 @@ export * from "./simulation_pcb_transient_channel_simulation"
 export * from "./simulation_pcb_driver_receiver_channel"
 export * from "./simulation_signal_waveform_result"
 export * from "./simulation_pcb_transient_channel_result"
+
+/** @deprecated Import asset directly. These names remain for existing renderers. */
+export {
+  asset as simulation_return_current_field_asset,
+  asset as simulation_return_current_image_asset,
+} from "../common"
