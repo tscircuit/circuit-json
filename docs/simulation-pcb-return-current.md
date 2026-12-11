@@ -22,8 +22,7 @@ ownership, and frequency requirements across elements is the consumer's responsi
 
 `field_asset` reuses the existing Asset shape: `project_relative_path`,
 `url`, and `mimetype`. URL values may be external or embedded data URLs.
-The schema accepts `application/json` and `application/gzip` and checks
-data URL media types against the asset MIME type. Filename extensions do not
+Use `application/json` or `application/gzip`. Filename extensions do not
 select decoding; `.json.gz` is the recommended gzip convention.
 
 The schemas do not fetch URLs, decode base64, or decompress gzip. After resolving

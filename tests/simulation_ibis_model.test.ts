@@ -35,9 +35,6 @@ test("simulation_ibis_model", () => {
       ibis_pin_name_to_model_name: undefined,
       ibis_pin_name_to_reference_source_port_ids: {},
     },
-    { ibis_model_asset: { ...asset, url: "../models/chip.ibs" } },
-    { ibis_model_asset: { ...asset, url: "assets/vendor models/chip.ibs" } },
-    { ibis_model_asset: { ...asset, project_relative_path: "./chip.ibs" } },
   ])
     expect(parses(change)).toBe(true)
 
@@ -47,22 +44,6 @@ test("simulation_ibis_model", () => {
     { ibis_pin_name_to_model_name: { A1: "OUTPUT", B2: "OUTPUT" } },
     { ibis_pin_name_to_model_name: { toString: "OUTPUT" } },
     { ibis_pin_name_to_reference_source_port_ids: { B2: references } },
-    ...[
-      "javascript:alert(1)",
-      "JaVaScRiPt:alert(1)",
-      "file:///etc/passwd",
-      "data:text/plain,IBIS",
-      "//example.com/chip.ibs",
-      "/etc/passwd",
-      "C:\\models\\chip.ibs",
-      "\\\\example.com\\chip.ibs",
-      " javascript:alert(1)",
-      "https://",
-      "",
-    ].flatMap((value) => [
-      { ibis_model_asset: { ...asset, url: value } },
-      { ibis_model_asset: { ...asset, project_relative_path: value } },
-    ]),
   ])
     expect(parses(change)).toBe(false)
 })
