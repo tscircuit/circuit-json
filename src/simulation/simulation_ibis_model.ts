@@ -8,9 +8,7 @@ export const simulation_ibis_model = z
       "simulation_ibis_model",
     ),
     source_component_id: z.string().min(1),
-    ibis_model_asset: asset.describe(
-      "Reference to the .ibs file containing the vendor's IBIS models",
-    ),
+    ibis_model_asset: asset,
     ibis_component_name: z
       .string()
       .min(1)
