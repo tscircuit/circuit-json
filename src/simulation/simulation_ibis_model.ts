@@ -1,19 +1,6 @@
 import { z } from "zod"
 import { asset, getZodPrefixedIdWithDefault } from "src/common"
 
-const ibisAssetPath = z
-  .string()
-  .min(1)
-  .regex(/^(?!\s|[a-z][a-z\d+.-]*:|[/\\])[^\\\u0000-\u001f\u007f]+$/i)
-
-const ibisHttpUrl = z
-  .string()
-  .url()
-  .refine((url) => {
-    const lowerCase = url.toLowerCase()
-    return lowerCase.startsWith("https://") || lowerCase.startsWith("http://")
-  }, "Expected an HTTP(S) URL")
-
 export const simulation_ibis_model = z
   .object({
     type: z.literal("simulation_ibis_model"),
@@ -21,21 +8,9 @@ export const simulation_ibis_model = z
       "simulation_ibis_model",
     ),
     source_component_id: z.string().min(1),
-    // Consumers must still apply their own fetch policy to prevent SSRF.
-    ibis_model_asset: z
-      .union([
-        asset.extend({
-          project_relative_path: ibisAssetPath,
-          url: ibisHttpUrl.or(ibisAssetPath),
-        }),
-        asset.extend({
-          project_relative_path: z.never().optional(),
-          url: ibisHttpUrl,
-        }),
-      ])
-      .describe(
-        "Reference to the .ibs file containing the vendor's IBIS models",
-      ),
+    ibis_model_asset: asset.describe(
+      "Reference to the .ibs file containing the vendor's IBIS models",
+    ),
     ibis_component_name: z
       .string()
       .min(1)
