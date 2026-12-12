@@ -31,6 +31,7 @@ https://github.com/user-attachments/assets/2f28b7ba-689e-4d80-85b2-5bdef84b41f8
 - Generate [Pick'n'Place Files](https://github.com/tscircuit/circuit-json-to-pnp-csv)
 - Generate [PCB and Schematic SVGs](https://github.com/tscircuit/circuit-to-svg)
 - Generate [Bill of Materials](https://github.com/tscircuit/circuit-json-to-bom-csv)
+- Describe [timing diagrams](docs/timing-diagrams.md) with analog, digital, and bus signals
 - Generate [SPICE netlists and simulations](https://github.com/tscircuit/circuit-json-to-spice)
 - Display [PCBs on the web](https://github.com/tscircuit/pcb-viewer)
 - Display [Schematics on the web](https://github.com/tscircuit/schematic-viewer)

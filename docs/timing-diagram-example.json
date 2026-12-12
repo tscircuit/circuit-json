@@ -1,0 +1,25 @@
+[
+  {
+    "type": "timing_diagram",
+    "timing_diagram_id": "timing_diagram_power_up",
+    "title": "Power-up sequence",
+    "duration_ms": 5,
+    "signals": [
+      { "kind": "digital", "name": "EN", "points": [
+        { "time_ms": 0, "value": 0 }, { "time_ms": 1, "value": 1 }
+      ] },
+      { "kind": "analog", "name": "VOUT", "unit": "V", "value_range": [0, 3.3], "points": [
+        { "time_ms": 0, "value": 0 }, { "time_ms": 1.5, "value": 0 },
+        { "time_ms": 3.5, "value": 3.3 }
+      ] },
+      { "kind": "digital", "name": "PG", "points": [
+        { "time_ms": 0, "value": 0 }, { "time_ms": 3.8, "value": 1 }
+      ] }
+    ],
+    "intervals": [
+      { "label": "Enable delay", "start_ms": 1, "end_ms": 1.5 },
+      { "label": "Soft-start", "start_ms": 1.5, "end_ms": 3.5 },
+      { "label": "Power good delay", "start_ms": 1, "end_ms": 3.8 }
+    ]
+  }
+]
