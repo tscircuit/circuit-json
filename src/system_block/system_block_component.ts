@@ -11,6 +11,10 @@ export const system_block_component = z
     system_block_group_id: system_block_id.optional(),
     name: system_block_id.optional(),
     display_name: z.string().optional(),
+    fill: z
+      .string()
+      .regex(/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i)
+      .optional(),
     description: z.string().optional(),
     center: system_block_point,
     width: z.number().finite().positive(),
@@ -31,6 +35,7 @@ export interface SystemBlockComponent {
   system_block_group_id?: string
   name?: string
   display_name?: string
+  fill?: string
   description?: string
   /** Absolute page-local center in mm, including when inside a group. */
   center: Point
