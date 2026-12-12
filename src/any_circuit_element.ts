@@ -1,5 +1,6 @@
 import { z } from "zod"
 import * as cad from "./cad"
+import { any_datasheet_block, datasheet_document } from "./datasheet"
 import * as drawings from "./drawing"
 import * as pcb from "./pcb"
 import * as sch from "./schematic"
@@ -12,6 +13,8 @@ import {
 } from "./utils/expect-types-match"
 
 export const any_circuit_element = z.union([
+  datasheet_document,
+  any_datasheet_block,
   system_block.system_block_page,
   system_block.system_block_group,
   system_block.system_block_component,
