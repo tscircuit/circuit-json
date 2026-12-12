@@ -1,29 +1,12 @@
-import { z } from "zod"
 import { getZodPrefixedIdWithDefault } from "src/common"
+import { duty_cycle } from "src/simulation/duty_cycle"
+import {
+  type WaveShape,
+  wave_shape,
+} from "src/simulation/simulation_voltage_source"
 import { current, frequency, rotation } from "src/units"
 import { expectTypesMatch } from "src/utils/expect-types-match"
-import {
-  wave_shape,
-  type WaveShape,
-} from "src/simulation/simulation_voltage_source"
-
-const percentage = z
-  .union([z.string(), z.number()])
-  .transform((val) => {
-    if (typeof val === "string") {
-      if (val.endsWith("%")) {
-        return parseFloat(val.slice(0, -1)) / 100
-      }
-      return parseFloat(val)
-    }
-    return val
-  })
-  .pipe(
-    z
-      .number()
-      .min(0, "Duty cycle must be non-negative")
-      .max(1, "Duty cycle cannot be greater than 100%"),
-  )
+import { z } from "zod"
 
 export const simulation_dc_current_source = z
   .object({
@@ -58,7 +41,7 @@ export const simulation_ac_current_source = z
     peak_to_peak_current: current.optional(),
     wave_shape: wave_shape.optional(),
     phase: rotation.optional(),
-    duty_cycle: percentage.optional(),
+    duty_cycle: duty_cycle.optional(),
     ac_magnitude: current.optional(),
     ac_phase: rotation.optional(),
   })
