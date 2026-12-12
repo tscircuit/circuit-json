@@ -83,6 +83,7 @@ export const resistance = z
   .string()
   .or(z.number())
   .transform((v) => parseAndConvertSiUnit(v, "Ω").value!)
+  .pipe(z.number().nonnegative())
 
 export const capacitance = z
   .string()
