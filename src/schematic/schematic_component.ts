@@ -3,6 +3,7 @@ import { point, type Point } from "../common/point"
 import { size, type Size } from "../common/size"
 import {
   length,
+  rotation,
   schematic_length_unit,
   type SchematicLengthUnit,
 } from "../units"
@@ -47,6 +48,7 @@ export interface SchematicComponent {
   schematic_length_unit?: SchematicLengthUnit
   size: Size
   center: Point
+  rotation?: number
   source_component_id?: string
   schematic_component_id: string
   /** Mark this symbol as do not populate, including in schematic-only designs. */
@@ -135,6 +137,7 @@ export const schematic_component = z.object({
   schematic_length_unit: schematic_length_unit.optional(),
   size,
   center: point,
+  rotation: rotation.optional(),
   source_component_id: z.string().optional(),
   schematic_component_id: z.string(),
   do_not_place: z.boolean().optional(),
