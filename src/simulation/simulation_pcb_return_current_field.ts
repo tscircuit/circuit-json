@@ -1,7 +1,8 @@
 import { z } from "zod"
-import { asset, getZodPrefixedIdWithDefault, type Asset } from "../common"
+import { getZodPrefixedIdWithDefault, type Asset } from "../common"
 import { layer_ref, type LayerRef } from "../pcb/properties/layer_ref"
 import { expectTypesMatch } from "../utils/expect-types-match"
+import { simulation_return_current_field_asset } from "./simulation_return_current_asset"
 
 export const simulation_pcb_return_current_field = z
   .object({
@@ -21,7 +22,7 @@ export const simulation_pcb_return_current_field = z
     cell_height: z.number().finite().positive(),
     copper_thickness: z.number().finite().positive(),
     data_format: z.literal("simulation_return_current_grid_json_v1"),
-    field_asset: asset,
+    field_asset: simulation_return_current_field_asset,
   })
   .superRefine((field, context) => {
     if (!Number.isSafeInteger(field.columns * field.rows)) {
