@@ -20,6 +20,14 @@ export const drawing_balloon = z
       .array(z.string().refine((s) => s.trim().length > 0, "Blank text"))
       .min(1),
     harness_target: drawing_balloon_harness_target,
+    cad_cable_branch_id: z
+      .string()
+      .trim()
+      .min(1)
+      .optional()
+      .describe(
+        "Which branch a to_connector balloon points at when the view's cable is branched. Not used by other targets or by two-ended cables.",
+      ),
     anchor_position: z.object({
       x: z.number().finite(),
       y: z.number().finite(),
@@ -38,6 +46,8 @@ export interface DrawingBalloon {
   texts: string[]
   /** What the leader points at within the wiring harness view. */
   harness_target: DrawingBalloonHarnessTarget
+  /** Branched cables: the branch a to_connector balloon points at. */
+  cad_cable_branch_id?: string
   /** Where the anchor_alignment point of the row of circles sits, relative to the page anchor. */
   anchor_position: { x: number; y: number }
   /** Which point of the circles' bounding rectangle anchor_position locates. */
