@@ -65,3 +65,11 @@ test.each([[-1], [Infinity], [NaN], ["-1mm"], ["1e999mm"]])(
     ).toBe(false)
   },
 )
+
+test.each([true, false])(
+  "channel simulations preserve probe_at_receiver_die %p",
+  (probe_at_receiver_die) => {
+    const declared = { ...simulation, probe_at_receiver_die }
+    expect(any_circuit_element.parse(declared)).toStrictEqual(declared)
+  },
+)

@@ -5202,6 +5202,12 @@ interface SimulationPcbTransientChannelSimulation {
    * default for the simulation consumer to interpret.
    */
   aggressor_disabled?: boolean
+  /**
+   * When true, every receiver waveform is recorded at the receiver's die,
+   * the IBIS die pad behind the package R, L and C, instead of at its PCB pin.
+   * Absent or false records receivers at their PCB pins.
+   */
+  probe_at_receiver_die?: boolean
 }
 ```
 
