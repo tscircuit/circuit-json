@@ -5208,6 +5208,12 @@ interface SimulationPcbTransientChannelSimulation {
    * file leaves as NA uses its `typ` column. Absent means "typical".
    */
   ibis_corner?: "typical" | "minimum" | "maximum"
+  /**
+   * When true, every receiver waveform is also recorded at the receiver's
+   * die: the IBIS die pad behind the package R, L and C, against the die
+   * ground reference. Absent or false records receivers at their PCB pins only.
+   */
+  probe_at_receiver_die?: boolean
 }
 ```
 
