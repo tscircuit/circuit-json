@@ -65,3 +65,20 @@ test.each([[-1], [Infinity], [NaN], ["-1mm"], ["1e999mm"]])(
     ).toBe(false)
   },
 )
+
+test.each(["typical", "minimum", "maximum"] as const)(
+  "channel simulations preserve the %p IBIS corner",
+  (ibis_corner) => {
+    const declared = { ...simulation, ibis_corner }
+    expect(any_circuit_element.parse(declared)).toStrictEqual(declared)
+  },
+)
+
+test("channel simulations reject an unknown IBIS corner", () => {
+  expect(
+    simulation_pcb_transient_channel_simulation.safeParse({
+      ...simulation,
+      ibis_corner: "slow",
+    }).success,
+  ).toBe(false)
+})
