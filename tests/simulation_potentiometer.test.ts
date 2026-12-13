@@ -6,9 +6,9 @@ const setting = {
   source_component_id: "source_component_p1",
 } as const
 
-test("the circuit parser preserves both endpoints and the midpoint", () => {
-  for (const wiper_position of [0, 0.5, 1]) {
-    const input = { ...setting, wiper_position }
+test("the circuit parser preserves wiper resistance in ohms", () => {
+  for (const wiper_resistance of [0, 25_000, 100_000]) {
+    const input = { ...setting, wiper_resistance }
     const parsed = any_circuit_element.parse(input)
     expect(parsed).toMatchObject(input)
     expect(parsed).toHaveProperty(
@@ -18,12 +18,12 @@ test("the circuit parser preserves both endpoints and the midpoint", () => {
   }
 })
 
-test("a setting requires a target component and a position between 0 and 1", () => {
+test("a setting requires a target component and a finite, nonnegative resistance", () => {
   for (const input of [
     setting,
-    { ...setting, wiper_position: -0.01 },
-    { ...setting, wiper_position: 1.01 },
-    { type: setting.type, wiper_position: 0.5 },
+    { ...setting, wiper_resistance: -0.01 },
+    { ...setting, wiper_resistance: Infinity },
+    { type: setting.type, wiper_resistance: 25_000 },
   ]) {
     expect(simulation_potentiometer.safeParse(input).success).toBe(false)
   }

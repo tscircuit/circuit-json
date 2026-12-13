@@ -9,13 +9,15 @@ export const simulation_potentiometer = z
       "simulation_potentiometer",
     ),
     source_component_id: z.string().min(1),
-    wiper_position: z
+    wiper_resistance: z
       .number()
-      .min(0)
-      .max(1)
-      .describe("Normalized wiper position, from pin 1 (0) to pin 3 (1)"),
+      .finite()
+      .nonnegative()
+      .describe(
+        "Resistance in ohms between the start of the resistive track and the wiper",
+      ),
   })
-  .describe("Sets a potentiometer's wiper position for simulation")
+  .describe("Sets a potentiometer's wiper resistance for simulation")
 
 export type SimulationPotentiometerInput = z.input<
   typeof simulation_potentiometer
@@ -25,7 +27,7 @@ export interface SimulationPotentiometer {
   type: "simulation_potentiometer"
   simulation_potentiometer_id: string
   source_component_id: string
-  wiper_position: number
+  wiper_resistance: number
 }
 
 expectTypesMatch<
