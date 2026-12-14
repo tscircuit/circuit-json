@@ -23,7 +23,6 @@ const network = {
   manufacturer_part_number: "EX-2",
   source_url: "https://example.org/filter",
   revision: "B",
-  sha256: "ab".repeat(32),
   ports: [
     { source_port_id: "out", reference_source_port_id: "gnd" },
     { source_port_id: "in", reference_source_port_id: "gnd" },

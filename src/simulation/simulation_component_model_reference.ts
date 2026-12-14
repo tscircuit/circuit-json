@@ -13,7 +13,6 @@ export const simulation_component_model_reference = z.object({
   manufacturer_part_number: z.string().optional(),
   source_url: z.string().optional(),
   revision: z.string().optional(),
-  sha256: z.string().optional(),
   subcircuit_name: z.string().optional(),
   ibis_component_name: z.string().optional(),
   ports: z
