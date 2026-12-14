@@ -3550,6 +3550,16 @@ interface PcbCopperStackupLayer {
   rms_surface_roughness?: Length
 }
 
+/** Manufacturer or measurement data at one frequency. */
+interface PcbDielectricStackupSample {
+  /** Frequency in Hz at which the properties were measured. */
+  frequency_hz: number
+  /** Dielectric relative permittivity, Dk. */
+  relative_permittivity?: number
+  /** Dielectric loss tangent, Df. */
+  loss_tangent?: number
+}
+
 /** An insulating layer in the physical board stack. */
 interface PcbDielectricStackupLayer {
   layer_type: "dielectric"
@@ -3565,6 +3575,8 @@ interface PcbDielectricStackupLayer {
   loss_tangent?: number
   /** Frequency in Hz at which relative_permittivity and loss_tangent were measured. */
   dielectric_properties_frequency_hz?: number
+  /** Samples in supplied order, independent of the single-frequency fields. Missing values remain unknown. */
+  dielectric_properties_by_frequency?: PcbDielectricStackupSample[]
 }
 
 type PcbStackupLayer =

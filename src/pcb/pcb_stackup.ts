@@ -63,6 +63,33 @@ expectTypesMatch<
   z.infer<typeof pcb_stackup_copper_layer>
 >(true)
 
+const relative_permittivity = positive_number
+  .optional()
+  .describe("Dielectric relative permittivity, Dk")
+const loss_tangent = nonnegative_number
+  .optional()
+  .describe("Dielectric loss tangent, Df")
+
+export const pcb_stackup_dielectric_sample = z.object({
+  frequency_hz: positive_number.describe("Sample frequency in Hz"),
+  relative_permittivity,
+  loss_tangent,
+})
+
+/** Manufacturer or measurement data at one frequency. */
+export interface PcbDielectricStackupSample {
+  /** Frequency in Hz at which the properties were measured. */
+  frequency_hz: number
+  /** Dielectric relative permittivity, Dk. */
+  relative_permittivity?: number
+  /** Dielectric loss tangent, Df. */
+  loss_tangent?: number
+}
+expectTypesMatch<
+  PcbDielectricStackupSample,
+  z.infer<typeof pcb_stackup_dielectric_sample>
+>(true)
+
 export const pcb_stackup_dielectric_layer = z.object({
   layer_type: z.literal("dielectric").describe("Dielectric layer"),
   dielectric_type: z
@@ -74,17 +101,17 @@ export const pcb_stackup_dielectric_layer = z.object({
     .optional()
     .describe("Fabricator material name, such as FR-4 or 7628"),
   thickness: positive_length.describe("Dielectric thickness in mm"),
-  relative_permittivity: positive_number
-    .optional()
-    .describe("Dielectric relative permittivity, Dk"),
-  loss_tangent: nonnegative_number
-    .optional()
-    .describe("Dielectric loss tangent, Df"),
+  relative_permittivity,
+  loss_tangent,
   dielectric_properties_frequency_hz: positive_number
     .optional()
     .describe(
       "Frequency in Hz at which relative_permittivity and loss_tangent were measured",
     ),
+  dielectric_properties_by_frequency: z
+    .array(pcb_stackup_dielectric_sample)
+    .optional()
+    .describe("Manufacturer or measured dielectric samples in supplied order"),
 })
 
 /** An insulating layer in the physical board stack. */
@@ -102,6 +129,8 @@ export interface PcbDielectricStackupLayer {
   loss_tangent?: number
   /** Frequency in Hz at which relative_permittivity and loss_tangent were measured. */
   dielectric_properties_frequency_hz?: number
+  /** Samples in supplied order, independent of the single-frequency fields. Missing values remain unknown. */
+  dielectric_properties_by_frequency?: PcbDielectricStackupSample[]
 }
 expectTypesMatch<
   PcbDielectricStackupLayer,
