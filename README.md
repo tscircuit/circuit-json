@@ -3531,7 +3531,7 @@ interface PcbStackup {
 /** A soldermask layer in the physical board stack. */
 interface PcbSoldermaskStackupLayer {
   layer_type: "soldermask"
-  /** Soldermask thickness in mm, omitted when unknown. */
+  /** Soldermask thickness in mm, zero for bare copper, omitted when unknown. */
   thickness?: Length
   /** Soldermask relative permittivity. */
   relative_permittivity?: number

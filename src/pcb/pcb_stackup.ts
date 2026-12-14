@@ -11,9 +11,9 @@ const nonnegative_number = z.number().finite().nonnegative()
 
 export const pcb_stackup_soldermask_layer = z.object({
   layer_type: z.literal("soldermask").describe("Soldermask layer"),
-  thickness: positive_length
+  thickness: nonnegative_length
     .optional()
-    .describe("Soldermask thickness in mm, omitted when unknown"),
+    .describe("Soldermask thickness in mm, zero for bare copper, omitted when unknown"),
   relative_permittivity: positive_number
     .optional()
     .describe("Soldermask relative permittivity"),
@@ -30,7 +30,7 @@ export const pcb_stackup_soldermask_layer = z.object({
 /** A soldermask layer in the physical board stack. */
 export interface PcbSoldermaskStackupLayer {
   layer_type: "soldermask"
-  /** Soldermask thickness in mm, omitted when unknown. */
+  /** Soldermask thickness in mm, zero for bare copper, omitted when unknown. */
   thickness?: Length
   /** Soldermask relative permittivity. */
   relative_permittivity?: number
