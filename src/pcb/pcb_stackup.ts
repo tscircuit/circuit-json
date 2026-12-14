@@ -63,17 +63,17 @@ expectTypesMatch<
   z.infer<typeof pcb_stackup_copper_layer>
 >(true)
 
-const dielectric_properties = z.object({
-  relative_permittivity: positive_number
-    .optional()
-    .describe("Dielectric relative permittivity, Dk"),
-  loss_tangent: nonnegative_number
-    .optional()
-    .describe("Dielectric loss tangent, Df"),
-})
+const relative_permittivity = positive_number
+  .optional()
+  .describe("Dielectric relative permittivity, Dk")
+const loss_tangent = nonnegative_number
+  .optional()
+  .describe("Dielectric loss tangent, Df")
 
-export const pcb_stackup_dielectric_sample = dielectric_properties.extend({
+export const pcb_stackup_dielectric_sample = z.object({
   frequency_hz: positive_number.describe("Sample frequency in Hz"),
+  relative_permittivity,
+  loss_tangent,
 })
 
 /** Manufacturer or measurement data at one frequency. */
@@ -90,7 +90,7 @@ expectTypesMatch<
   z.infer<typeof pcb_stackup_dielectric_sample>
 >(true)
 
-export const pcb_stackup_dielectric_layer = dielectric_properties.extend({
+export const pcb_stackup_dielectric_layer = z.object({
   layer_type: z.literal("dielectric").describe("Dielectric layer"),
   dielectric_type: z
     .enum(["core", "prepreg"])
@@ -101,6 +101,8 @@ export const pcb_stackup_dielectric_layer = dielectric_properties.extend({
     .optional()
     .describe("Fabricator material name, such as FR-4 or 7628"),
   thickness: positive_length.describe("Dielectric thickness in mm"),
+  relative_permittivity,
+  loss_tangent,
   dielectric_properties_frequency_hz: positive_number
     .optional()
     .describe(
