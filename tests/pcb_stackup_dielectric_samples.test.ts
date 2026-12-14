@@ -11,6 +11,7 @@ test("stackup preserves dielectric samples independently of single-frequency dat
       { frequency_hz: 10e9, relative_permittivity: 4, loss_tangent: 0.02 },
       { frequency_hz: 1e6, relative_permittivity: 4.3 },
       { frequency_hz: 1e8, loss_tangent: 0 },
+      { frequency_hz: 1e9 },
     ],
   }
   const layers = [
@@ -25,10 +26,9 @@ test("stackup preserves dielectric samples independently of single-frequency dat
   expect(pcb_stackup.parse({ ...stackup, layers }).layers).toEqual(layers)
 })
 
-test("dielectric samples require a valid frequency and at least one valid property", () => {
+test("dielectric samples require a valid frequency and validate supplied properties", () => {
   for (const sample of [
     { relative_permittivity: 4 },
-    { frequency_hz: 1e9 },
     { frequency_hz: 0, loss_tangent: 0.02 },
     { frequency_hz: Infinity, relative_permittivity: 4 },
     { frequency_hz: 1e9, relative_permittivity: 0 },

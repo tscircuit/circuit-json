@@ -63,37 +63,34 @@ expectTypesMatch<
   z.infer<typeof pcb_stackup_copper_layer>
 >(true)
 
-const dielectric_sample = z.object({
-  frequency_hz: positive_number.describe("Sample frequency in Hz"),
-  relative_permittivity: positive_number.describe(
-    "Dielectric relative permittivity, Dk",
-  ),
-  loss_tangent: nonnegative_number.describe("Dielectric loss tangent, Df"),
+const dielectric_properties = z.object({
+  relative_permittivity: positive_number
+    .optional()
+    .describe("Dielectric relative permittivity, Dk"),
+  loss_tangent: nonnegative_number
+    .optional()
+    .describe("Dielectric loss tangent, Df"),
 })
 
-export const pcb_stackup_dielectric_sample = z.union([
-  dielectric_sample.partial({ loss_tangent: true }),
-  dielectric_sample.partial({ relative_permittivity: true }),
-])
+export const pcb_stackup_dielectric_sample = dielectric_properties.extend({
+  frequency_hz: positive_number.describe("Sample frequency in Hz"),
+})
 
-/** Manufacturer or measurement data at one frequency. Supply Dk, Df or both. */
-export type PcbDielectricStackupSample =
-  | {
-      frequency_hz: number
-      relative_permittivity: number
-      loss_tangent?: number
-    }
-  | {
-      frequency_hz: number
-      relative_permittivity?: number
-      loss_tangent: number
-    }
+/** Manufacturer or measurement data at one frequency. */
+export interface PcbDielectricStackupSample {
+  /** Frequency in Hz at which the properties were measured. */
+  frequency_hz: number
+  /** Dielectric relative permittivity, Dk. */
+  relative_permittivity?: number
+  /** Dielectric loss tangent, Df. */
+  loss_tangent?: number
+}
 expectTypesMatch<
   PcbDielectricStackupSample,
   z.infer<typeof pcb_stackup_dielectric_sample>
 >(true)
 
-export const pcb_stackup_dielectric_layer = z.object({
+export const pcb_stackup_dielectric_layer = dielectric_properties.extend({
   layer_type: z.literal("dielectric").describe("Dielectric layer"),
   dielectric_type: z
     .enum(["core", "prepreg"])
@@ -104,12 +101,6 @@ export const pcb_stackup_dielectric_layer = z.object({
     .optional()
     .describe("Fabricator material name, such as FR-4 or 7628"),
   thickness: positive_length.describe("Dielectric thickness in mm"),
-  relative_permittivity: positive_number
-    .optional()
-    .describe("Dielectric relative permittivity, Dk"),
-  loss_tangent: nonnegative_number
-    .optional()
-    .describe("Dielectric loss tangent, Df"),
   dielectric_properties_frequency_hz: positive_number
     .optional()
     .describe(
