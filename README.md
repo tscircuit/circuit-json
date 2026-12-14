@@ -3535,6 +3535,8 @@ interface PcbSoldermaskStackupLayer {
   thickness?: Length
   /** Soldermask relative permittivity. */
   relative_permittivity?: number
+  /** Soldermask electrical conductivity in S/m, omitted when unknown. */
+  electrical_conductivity_s_per_m?: number
 }
 
 /** A copper layer in the physical board stack. */

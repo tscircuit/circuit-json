@@ -17,6 +17,12 @@ export const pcb_stackup_soldermask_layer = z.object({
   relative_permittivity: positive_number
     .optional()
     .describe("Soldermask relative permittivity"),
+  electrical_conductivity_s_per_m: z
+    .number()
+    .optional()
+    .describe(
+      "Soldermask electrical conductivity in S/m, omitted when unknown",
+    ),
 })
 
 /** A soldermask layer in the physical board stack. */
@@ -26,6 +32,8 @@ export interface PcbSoldermaskStackupLayer {
   thickness?: Length
   /** Soldermask relative permittivity. */
   relative_permittivity?: number
+  /** Soldermask electrical conductivity in S/m, omitted when unknown. */
+  electrical_conductivity_s_per_m?: number
 }
 expectTypesMatch<
   PcbSoldermaskStackupLayer,
