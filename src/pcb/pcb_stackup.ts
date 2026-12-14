@@ -9,17 +9,40 @@ const nonnegative_length = length.pipe(z.number().finite().nonnegative())
 const positive_number = z.number().finite().positive()
 const nonnegative_number = z.number().finite().nonnegative()
 
+const dielectric_characteristics_by_frequency = z
+  .array(
+    z
+      .object({
+        frequency_hz: positive_number,
+        relative_permittivity: positive_number.optional(),
+        loss_tangent: nonnegative_number.optional(),
+      })
+      .refine(
+        (row) =>
+          row.relative_permittivity !== undefined ||
+          row.loss_tangent !== undefined,
+        "Supply relative_permittivity or loss_tangent at this frequency",
+      ),
+  )
+  .min(1)
+  .refine(
+    (rows) => new Set(rows.map((row) => row.frequency_hz)).size === rows.length,
+    "Combine values at the same frequency into one row",
+  )
+  .optional()
+  .describe("Dielectric characteristics at distinct frequencies in hertz")
+
 export const pcb_stackup_soldermask_layer = z.object({
   layer_type: z.literal("soldermask").describe("Soldermask layer"),
   thickness: nonnegative_length
     .optional()
-    .describe("Soldermask thickness in mm, zero for bare copper, omitted when unknown"),
+    .describe(
+      "Soldermask thickness in mm, zero for bare copper, omitted when unknown",
+    ),
   relative_permittivity: positive_number
     .optional()
     .describe("Soldermask relative permittivity"),
-  loss_tangent: nonnegative_number
-    .optional()
-    .describe("Soldermask loss tangent, Df"),
+  dielectric_characteristics_by_frequency,
 })
 
 /** A soldermask layer in the physical board stack. */
@@ -29,13 +52,20 @@ export interface PcbSoldermaskStackupLayer {
   thickness?: Length
   /** Soldermask relative permittivity. */
   relative_permittivity?: number
-  /** Soldermask loss tangent, Df. */
-  loss_tangent?: number
+  /** Dielectric characteristics at distinct frequencies in hertz. */
+  dielectric_characteristics_by_frequency?: DielectricCharacteristic[]
 }
 expectTypesMatch<
   PcbSoldermaskStackupLayer,
   z.infer<typeof pcb_stackup_soldermask_layer>
 >(true)
+
+/** Material data reported at one frequency, with at least one of Dk or Df. */
+export interface DielectricCharacteristic {
+  frequency_hz: number
+  relative_permittivity?: number
+  loss_tangent?: number
+}
 
 export const pcb_stackup_copper_layer = z.object({
   layer_type: z.literal("copper").describe("Copper layer"),
@@ -85,6 +115,7 @@ export const pcb_stackup_dielectric_layer = z.object({
   loss_tangent: nonnegative_number
     .optional()
     .describe("Dielectric loss tangent, Df"),
+  dielectric_characteristics_by_frequency,
   dielectric_properties_frequency_hz: positive_number
     .optional()
     .describe(
@@ -105,6 +136,8 @@ export interface PcbDielectricStackupLayer {
   relative_permittivity?: number
   /** Dielectric loss tangent, Df. */
   loss_tangent?: number
+  /** Dielectric characteristics at distinct frequencies in hertz. */
+  dielectric_characteristics_by_frequency?: DielectricCharacteristic[]
   /** Frequency in Hz at which relative_permittivity and loss_tangent were measured. */
   dielectric_properties_frequency_hz?: number
 }

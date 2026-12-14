@@ -3535,7 +3535,14 @@ interface PcbSoldermaskStackupLayer {
   thickness?: Length
   /** Soldermask relative permittivity. */
   relative_permittivity?: number
-  /** Soldermask loss tangent, Df. */
+  /** Dielectric characteristics at distinct frequencies in hertz. */
+  dielectric_characteristics_by_frequency?: DielectricCharacteristic[]
+}
+
+/** Material data reported at one frequency, with at least one of Dk or Df. */
+interface DielectricCharacteristic {
+  frequency_hz: number
+  relative_permittivity?: number
   loss_tangent?: number
 }
 
@@ -3565,12 +3572,16 @@ interface PcbDielectricStackupLayer {
   relative_permittivity?: number
   /** Dielectric loss tangent, Df. */
   loss_tangent?: number
+  /** Dielectric characteristics at distinct frequencies in hertz. */
+  dielectric_characteristics_by_frequency?: DielectricCharacteristic[]
   /** Frequency in Hz at which relative_permittivity and loss_tangent were measured. */
   dielectric_properties_frequency_hz?: number
 }
 
 type PcbStackupLayer =
-  PcbSoldermaskStackupLayer | PcbCopperStackupLayer | PcbDielectricStackupLayer
+  | PcbSoldermaskStackupLayer
+  | PcbCopperStackupLayer
+  | PcbDielectricStackupLayer
 ```
 
 ### PcbStiffener
