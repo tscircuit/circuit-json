@@ -7,7 +7,7 @@ export const simulation_component_model_reference = z.object({
     "simulation_component_model_reference",
   ),
   source_component_id: z.string(),
-  format: z.enum(["spice", "ibis", "touchstone"]),
+  format: z.string(),
   model_asset: asset,
   manufacturer: z.string().optional(),
   manufacturer_part_number: z.string().optional(),

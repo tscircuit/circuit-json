@@ -35,8 +35,8 @@ test("preserves external model identity, selectors and file port order", () => {
     { ...network, subcircuit_name: "FILTER", ibis_component_name: "IO" },
     {
       ...common,
-      format: "touchstone",
-      model_asset: { ...modelAsset("unknown.ts"), url: "./models/unknown.ts" },
+      format: "vendor_model",
+      model_asset: { ...modelAsset("vendor.dat"), url: "./models/vendor.dat" },
     },
     {
       ...common,
@@ -60,9 +60,9 @@ test("preserves external model identity, selectors and file port order", () => {
   }
 })
 
-test("rejects unsupported formats and malformed model references", () => {
+test("rejects malformed model references", () => {
   for (const change of [
-    { format: "zip" },
+    { format: 123 },
     { source_component_id: undefined },
     { model_asset: { url: network.model_asset.url } },
     { ports: [{}] },
