@@ -35,6 +35,8 @@ test("dielectric samples require a valid frequency and at least one valid proper
     { frequency_hz: 1e9, relative_permittivity: NaN },
     { frequency_hz: 1e9, loss_tangent: -1 },
     { frequency_hz: 1e9, loss_tangent: Infinity },
+    { frequency_hz: 1e9, relative_permittivity: 4, loss_tangent: -1 },
+    { frequency_hz: 1e9, relative_permittivity: 0, loss_tangent: 0.02 },
   ]) {
     const layers = [{ ...layer, dielectric_properties_by_frequency: [sample] }]
     expect(pcb_stackup.safeParse({ ...stackup, layers }).success).toBe(false)

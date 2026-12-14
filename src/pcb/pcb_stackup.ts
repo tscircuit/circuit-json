@@ -63,32 +63,31 @@ expectTypesMatch<
   z.infer<typeof pcb_stackup_copper_layer>
 >(true)
 
-export const pcb_stackup_dielectric_sample = z
-  .object({
-    frequency_hz: positive_number.describe("Sample frequency in Hz"),
-    relative_permittivity: positive_number
-      .optional()
-      .describe("Dielectric relative permittivity, Dk"),
-    loss_tangent: nonnegative_number
-      .optional()
-      .describe("Dielectric loss tangent, Df"),
-  })
-  .refine(
-    (sample) =>
-      sample.relative_permittivity !== undefined ||
-      sample.loss_tangent !== undefined,
-    "A dielectric sample requires relative_permittivity or loss_tangent",
-  )
+const dielectric_sample = z.object({
+  frequency_hz: positive_number.describe("Sample frequency in Hz"),
+  relative_permittivity: positive_number.describe(
+    "Dielectric relative permittivity, Dk",
+  ),
+  loss_tangent: nonnegative_number.describe("Dielectric loss tangent, Df"),
+})
+
+export const pcb_stackup_dielectric_sample = z.union([
+  dielectric_sample.partial({ loss_tangent: true }),
+  dielectric_sample.partial({ relative_permittivity: true }),
+])
 
 /** Manufacturer or measurement data at one frequency. Supply Dk, Df or both. */
-export interface PcbDielectricStackupSample {
-  /** Frequency in Hz at which the properties were measured. */
-  frequency_hz: number
-  /** Dielectric relative permittivity, Dk. */
-  relative_permittivity?: number
-  /** Dielectric loss tangent, Df. */
-  loss_tangent?: number
-}
+export type PcbDielectricStackupSample =
+  | {
+      frequency_hz: number
+      relative_permittivity: number
+      loss_tangent?: number
+    }
+  | {
+      frequency_hz: number
+      relative_permittivity?: number
+      loss_tangent: number
+    }
 expectTypesMatch<
   PcbDielectricStackupSample,
   z.infer<typeof pcb_stackup_dielectric_sample>
