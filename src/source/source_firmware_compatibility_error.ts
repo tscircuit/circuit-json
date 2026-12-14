@@ -32,7 +32,7 @@ export const source_firmware_compatibility_error = base_circuit_json_error
     source_port_ids: z.array(z.string()),
   })
   .describe(
-    "A declared firmware feature is incompatible with its hardware connections or supporting components",
+    "Required support hardware or a selected firmware pin configuration is incompatible with the circuit",
   )
 
 export interface SourceFirmwareCompatibilityError extends BaseCircuitJsonError {

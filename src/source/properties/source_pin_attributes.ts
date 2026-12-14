@@ -1,6 +1,6 @@
 import { z } from "zod"
 import { expectTypesMatch } from "src/utils/expect-types-match"
-import { capacitance, voltage } from "src/units"
+import { capacitance, parseAndConvertSiUnit, voltage } from "src/units"
 
 // Require a complete scalar before the shared unit parser can normalize it.
 // Ranges and prose cannot be represented by the scalar voltage fields.
@@ -17,6 +17,34 @@ const pin_voltage: z.ZodType<number, z.ZodTypeDef, number | string> = z
   ])
   .pipe(voltage)
   .pipe(z.number().finite())
+
+// Hard bounds require one complete quantity, never a range or a different unit.
+const pin_capacitance_pattern =
+  /^([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*([fpnuµμmkMGT]?F)?$/
+const pin_capacitance: z.ZodType<number, z.ZodTypeDef, number | string> = z
+  .union([
+    z.number(),
+    z
+      .string()
+      .trim()
+      .regex(
+        pin_capacitance_pattern,
+        "Expected a scalar capacitance, optionally with an F unit",
+      )
+      .transform((capacitanceText) => {
+        const [, magnitude, unit = "F"] =
+          pin_capacitance_pattern.exec(capacitanceText)!
+        // Parse the complete magnitude ourselves: older unit parsers truncate
+        // exponents and do not recognize both Unicode micro characters.
+        const scale = parseAndConvertSiUnit(
+          `1${unit.replace("µ", "u").replace("μ", "u")}`,
+          "F",
+        ).value!
+        return Number(magnitude) * scale
+      }),
+  ])
+  .pipe(capacitance)
+  .pipe(z.number().finite().positive())
 
 export const firmware_control_mode = z.enum([
   "firmware_controlled",
@@ -44,16 +72,12 @@ export const source_pin_attributes = z.object({
   firmware_control_mode: firmware_control_mode.optional(),
   /** Local pin names or physical pin numbers whose supply this control switches. */
   controlled_power_pins: z.array(z.string().min(1)).optional(),
-  /** Required by the selected peripheral/reference mode, rather than recommended. */
+  /** Required support hardware for this pin or its selected peripheral mode. */
   requires_decoupling_capacitor: z.boolean().optional(),
   /** Local return pin; omission uses this component's explicitly marked ground pins. */
   decoupling_ground_pin: z.string().min(1).optional(),
-  min_decoupling_capacitance: capacitance
-    .pipe(z.number().finite().positive())
-    .optional(),
-  max_decoupling_capacitance: capacitance
-    .pipe(z.number().finite().positive())
-    .optional(),
+  min_decoupling_capacitance: pin_capacitance.optional(),
+  max_decoupling_capacitance: pin_capacitance.optional(),
   highlight_color: z.string().optional(),
   must_be_connected: z.boolean().optional(),
   provides_power: z.boolean().optional(),
