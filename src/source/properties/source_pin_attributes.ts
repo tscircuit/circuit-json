@@ -1,6 +1,6 @@
 import { z } from "zod"
 import { expectTypesMatch } from "src/utils/expect-types-match"
-import { voltage } from "src/units"
+import { capacitance, voltage } from "src/units"
 
 // Require a complete scalar before the shared unit parser can normalize it.
 // Ranges and prose cannot be represented by the scalar voltage fields.
@@ -18,6 +18,15 @@ const pin_voltage: z.ZodType<number, z.ZodTypeDef, number | string> = z
   .pipe(voltage)
   .pipe(z.number().finite())
 
+export const firmware_control_mode = z.enum([
+  "firmware_controlled",
+  "firmware_shutdown",
+  "fixed_high",
+  "fixed_low",
+  "external",
+])
+export type FirmwareControlMode = z.infer<typeof firmware_control_mode>
+
 export const source_pin_attributes = z.object({
   is_input: z.boolean().optional(),
   is_output: z.boolean().optional(),
@@ -30,6 +39,21 @@ export const source_pin_attributes = z.object({
   can_use_open_emitter: z.boolean().optional(),
   is_using_open_emitter: z.boolean().optional(),
   is_gpio: z.boolean().optional(),
+  /** This control pin needs an explicit firmware/hardware control decision. */
+  is_software_control: z.boolean().optional(),
+  firmware_control_mode: firmware_control_mode.optional(),
+  /** Local pin names or physical pin numbers whose supply this control switches. */
+  controlled_power_pins: z.array(z.string().min(1)).optional(),
+  /** Required by the selected peripheral/reference mode, rather than recommended. */
+  requires_decoupling_capacitor: z.boolean().optional(),
+  /** Local return pin; omission uses this component's explicitly marked ground pins. */
+  decoupling_ground_pin: z.string().min(1).optional(),
+  min_decoupling_capacitance: capacitance
+    .pipe(z.number().finite().positive())
+    .optional(),
+  max_decoupling_capacitance: capacitance
+    .pipe(z.number().finite().positive())
+    .optional(),
   highlight_color: z.string().optional(),
   must_be_connected: z.boolean().optional(),
   provides_power: z.boolean().optional(),
@@ -88,6 +112,13 @@ export interface SourcePinAttributes {
   can_use_open_emitter?: boolean
   is_using_open_emitter?: boolean
   is_gpio?: boolean
+  is_software_control?: boolean
+  firmware_control_mode?: FirmwareControlMode
+  controlled_power_pins?: string[]
+  requires_decoupling_capacitor?: boolean
+  decoupling_ground_pin?: string
+  min_decoupling_capacitance?: number
+  max_decoupling_capacitance?: number
   highlight_color?: string
   must_be_connected?: boolean
   provides_power?: boolean

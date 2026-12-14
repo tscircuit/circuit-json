@@ -58,6 +58,7 @@ https://github.com/user-attachments/assets/2f28b7ba-689e-4d80-85b2-5bdef84b41f8
     - [SourceConfusingNetNameWarning](#sourceconfusingnetnamewarning)
     - [SourceDatasheet](#sourcedatasheet)
     - [SourceFailedToCreateComponentError](#sourcefailedtocreatecomponenterror)
+    - [SourceFirmwareCompatibilityError](#sourcefirmwarecompatibilityerror)
     - [SourceGroup](#sourcegroup)
     - [SourceI2cMisconfiguredError](#sourcei2cmisconfigurederror)
     - [SourceInterconnect](#sourceinterconnect)
@@ -475,6 +476,8 @@ interface SourceComponentAvailabilityWarning {
 
 [Source](https://github.com/tscircuit/circuit-json/blob/main/src/source/base/source_component_base.ts)
 
+Component is intentionally omitted from assembly.
+
 ```typescript
 interface SourceComponentBase {
   type: "source_component"
@@ -483,6 +486,8 @@ interface SourceComponentBase {
   name: string
   manufacturer_part_number?: string
   supplier_part_numbers?: Partial<Record<SupplierName, string[]>>
+  /** Component is intentionally omitted from assembly. */
+  do_not_place?: boolean
   display_value?: string
   display_name?: string
   are_pins_interchangeable?: boolean
@@ -602,6 +607,22 @@ interface SourceFailedToCreateComponentError extends BaseCircuitJsonError {
   }
 }
 ```
+
+### SourceFirmwareCompatibilityError
+
+[Source](https://github.com/tscircuit/circuit-json/blob/main/src/source/source_firmware_compatibility_error.ts)
+
+```typescript
+interface SourceFirmwareCompatibilityError extends BaseCircuitJsonError {
+  type: "source_firmware_compatibility_error"
+  source_firmware_compatibility_error_id: string
+  error_type: "source_firmware_compatibility_error"
+  rule: FirmwareCompatibilityRule
+  source_component_ids: string[]
+  source_port_ids: string[]
+}
+```
+
 
 ### SourceGroup
 
@@ -860,6 +881,13 @@ interface SourcePinAttributes {
   can_use_open_emitter?: boolean
   is_using_open_emitter?: boolean
   is_gpio?: boolean
+  is_software_control?: boolean
+  firmware_control_mode?: FirmwareControlMode
+  controlled_power_pins?: string[]
+  requires_decoupling_capacitor?: boolean
+  decoupling_ground_pin?: string
+  min_decoupling_capacitance?: number
+  max_decoupling_capacitance?: number
   highlight_color?: string
   must_be_connected?: boolean
   provides_power?: boolean

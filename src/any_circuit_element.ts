@@ -33,6 +33,7 @@ export const any_circuit_element = z.union([
   drawings.drawing_table_cell,
   drawings.drawing_balloon,
   src.source_runtime_error,
+  src.source_firmware_compatibility_error,
   // TODO source_config
   // TODO pcb_config
   // TODO schematic_config
