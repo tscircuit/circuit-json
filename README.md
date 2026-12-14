@@ -3512,10 +3512,10 @@ interface PcbSolderPasteCircle {
 
 [Source](https://github.com/tscircuit/circuit-json/blob/main/src/pcb/pcb_stackup.ts)
 
-Physical layer construction and material data for a PCB board.
+Optional physical stackup for a PCB board. Omitted material values are unknown. Use property_provenance on each layer or the stackup to cite individual fields by name.
 
 ```typescript
-/** Physical layer construction and material data for a PCB board. */
+/** Optional physical stackup for a PCB board. Omitted material values are unknown. Use property_provenance on each layer or the stackup to cite individual fields by name. */
 interface PcbStackup {
   type: "pcb_stackup"
   pcb_stackup_id: string
@@ -3526,6 +3526,20 @@ interface PcbStackup {
   plated_hole_copper_thickness?: Length
   /** Physical layers ordered from top to bottom. */
   layers: PcbStackupLayer[]
+  property_provenance?: {
+    plated_hole_copper_thickness?: PcbMaterialPropertySource
+  }
+}
+
+/** Source for one material property. */
+interface PcbMaterialPropertySource {
+  source_type:
+    | "manufacturer_document"
+    | "fabricator_document"
+    | "measurement"
+    | "derivation"
+  /** Cite the document and page, measurement record or derivation and its inputs. */
+  reference: string
 }
 
 /** A soldermask layer in the physical board stack. */
@@ -3535,6 +3549,10 @@ interface PcbSoldermaskStackupLayer {
   thickness?: Length
   /** Soldermask relative permittivity. */
   relative_permittivity?: number
+  property_provenance?: {
+    thickness?: PcbMaterialPropertySource
+    relative_permittivity?: PcbMaterialPropertySource
+  }
 }
 
 /** A copper layer in the physical board stack. */
@@ -3544,10 +3562,15 @@ interface PcbCopperStackupLayer {
   layer: LayerRef
   /** Copper thickness in mm. */
   thickness: Length
-  /** Electrical conductivity in S/m, consumers may assume 5.8e7 (annealed copper) when omitted. */
+  /** Electrical conductivity in S/m, omitted when unknown. */
   electrical_conductivity_s_per_m?: number
   /** RMS copper surface roughness in mm. */
   rms_surface_roughness?: Length
+  property_provenance?: {
+    thickness?: PcbMaterialPropertySource
+    electrical_conductivity_s_per_m?: PcbMaterialPropertySource
+    rms_surface_roughness?: PcbMaterialPropertySource
+  }
 }
 
 /** An insulating layer in the physical board stack. */
@@ -3561,14 +3584,27 @@ interface PcbDielectricStackupLayer {
   thickness: Length
   /** Dielectric relative permittivity, Dk. */
   relative_permittivity?: number
+  /** Dielectric conductivity in S/m. Do not infer broadband conductivity from a single loss tangent. */
+  electrical_conductivity_s_per_m?: number
   /** Dielectric loss tangent, Df. */
   loss_tangent?: number
   /** Frequency in Hz at which relative_permittivity and loss_tangent were measured. */
   dielectric_properties_frequency_hz?: number
+  property_provenance?: {
+    dielectric_type?: PcbMaterialPropertySource
+    material_name?: PcbMaterialPropertySource
+    thickness?: PcbMaterialPropertySource
+    relative_permittivity?: PcbMaterialPropertySource
+    electrical_conductivity_s_per_m?: PcbMaterialPropertySource
+    loss_tangent?: PcbMaterialPropertySource
+    dielectric_properties_frequency_hz?: PcbMaterialPropertySource
+  }
 }
 
 type PcbStackupLayer =
-  PcbSoldermaskStackupLayer | PcbCopperStackupLayer | PcbDielectricStackupLayer
+  | PcbSoldermaskStackupLayer
+  | PcbCopperStackupLayer
+  | PcbDielectricStackupLayer
 ```
 
 ### PcbStiffener
