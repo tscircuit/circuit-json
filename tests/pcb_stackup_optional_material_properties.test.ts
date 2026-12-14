@@ -12,7 +12,7 @@ test("stackup retains optional material properties", () => {
         thickness: "0.02mm",
         relative_permittivity: 3.3,
         loss_tangent: 0.01,
-        dielectric_properties_frequency_hz: 1e9,
+        dielectric_frequency_hz: 1e9,
       },
       {
         layer_type: "copper",
@@ -40,7 +40,7 @@ test("stackup retains optional material properties", () => {
         thickness: 0.02,
         relative_permittivity: 3.3,
         loss_tangent: 0.01,
-        dielectric_properties_frequency_hz: 1e9,
+        dielectric_frequency_hz: 1e9,
       },
       {
         layer_type: "copper",

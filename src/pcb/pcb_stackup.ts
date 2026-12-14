@@ -20,7 +20,7 @@ export const pcb_stackup_soldermask_layer = z.object({
   loss_tangent: nonnegative_number
     .optional()
     .describe("Soldermask loss tangent, Df"),
-  dielectric_properties_frequency_hz: positive_number
+  dielectric_frequency_hz: positive_number
     .optional()
     .describe(
       "Reference frequency in Hz for soldermask permittivity and loss tangent",
@@ -37,7 +37,7 @@ export interface PcbSoldermaskStackupLayer {
   /** Soldermask loss tangent, Df. */
   loss_tangent?: number
   /** Reference frequency in Hz for soldermask permittivity and loss tangent. */
-  dielectric_properties_frequency_hz?: number
+  dielectric_frequency_hz?: number
 }
 expectTypesMatch<
   PcbSoldermaskStackupLayer,
