@@ -9,7 +9,7 @@ const nonnegative_length = length.pipe(z.number().finite().nonnegative())
 const positive_number = z.number().finite().positive()
 const nonnegative_number = z.number().finite().nonnegative()
 
-const dielectric_characteristics_by_frequency = z
+const dielectric_characteristics = z
   .array(
     z.object({
       frequency_hz: positive_number,
@@ -20,10 +20,14 @@ const dielectric_characteristics_by_frequency = z
   .optional()
 
 export const pcb_stackup_soldermask_layer = z.object({
-  layer_type: z.literal("soldermask"),
-  thickness: nonnegative_length.optional(),
-  relative_permittivity: positive_number.optional(),
-  dielectric_characteristics_by_frequency,
+  layer_type: z.literal("soldermask").describe("Soldermask layer"),
+  thickness: nonnegative_length
+    .optional()
+    .describe("Soldermask thickness in mm, omitted when unknown"),
+  relative_permittivity: positive_number
+    .optional()
+    .describe("Soldermask relative permittivity"),
+  dielectric_characteristics,
 })
 
 /** A soldermask layer in the physical board stack. */
@@ -34,7 +38,7 @@ export interface PcbSoldermaskStackupLayer {
   /** Soldermask relative permittivity. */
   relative_permittivity?: number
   /** Dielectric characteristics by frequency in hertz. */
-  dielectric_characteristics_by_frequency?: DielectricCharacteristic[]
+  dielectric_characteristics?: DielectricCharacteristic[]
 }
 expectTypesMatch<
   PcbSoldermaskStackupLayer,
@@ -49,11 +53,17 @@ export interface DielectricCharacteristic {
 }
 
 export const pcb_stackup_copper_layer = z.object({
-  layer_type: z.literal("copper"),
-  layer: layer_ref,
-  thickness: positive_length,
-  electrical_conductivity_s_per_m: positive_number.optional(),
-  rms_surface_roughness: nonnegative_length.optional(),
+  layer_type: z.literal("copper").describe("Copper layer"),
+  layer: layer_ref.describe("PCB copper layer, such as top, inner1 or bottom"),
+  thickness: positive_length.describe("Copper thickness in mm"),
+  electrical_conductivity_s_per_m: positive_number
+    .optional()
+    .describe(
+      "Electrical conductivity in S/m, consumers may assume 5.8e7 (annealed copper) when omitted",
+    ),
+  rms_surface_roughness: nonnegative_length
+    .optional()
+    .describe("RMS copper surface roughness in mm"),
 })
 
 /** A copper layer in the physical board stack. */
@@ -74,14 +84,28 @@ expectTypesMatch<
 >(true)
 
 export const pcb_stackup_dielectric_layer = z.object({
-  layer_type: z.literal("dielectric"),
-  dielectric_type: z.enum(["core", "prepreg"]).optional(),
-  material_name: z.string().optional(),
-  thickness: positive_length,
-  relative_permittivity: positive_number.optional(),
-  loss_tangent: nonnegative_number.optional(),
-  dielectric_characteristics_by_frequency,
-  dielectric_properties_frequency_hz: positive_number.optional(),
+  layer_type: z.literal("dielectric").describe("Dielectric layer"),
+  dielectric_type: z
+    .enum(["core", "prepreg"])
+    .optional()
+    .describe("Core or prepreg construction"),
+  material_name: z
+    .string()
+    .optional()
+    .describe("Fabricator material name, such as FR-4 or 7628"),
+  thickness: positive_length.describe("Dielectric thickness in mm"),
+  relative_permittivity: positive_number
+    .optional()
+    .describe("Dielectric relative permittivity, Dk"),
+  loss_tangent: nonnegative_number
+    .optional()
+    .describe("Dielectric loss tangent, Df"),
+  dielectric_properties_frequency_hz: positive_number
+    .optional()
+    .describe(
+      "Frequency in Hz at which relative_permittivity and loss_tangent were measured",
+    ),
+  dielectric_characteristics,
 })
 
 /** An insulating layer in the physical board stack. */
@@ -98,7 +122,7 @@ export interface PcbDielectricStackupLayer {
   /** Dielectric loss tangent, Df. */
   loss_tangent?: number
   /** Dielectric characteristics by frequency in hertz. */
-  dielectric_characteristics_by_frequency?: DielectricCharacteristic[]
+  dielectric_characteristics?: DielectricCharacteristic[]
   /** Frequency in Hz at which relative_permittivity and loss_tangent were measured. */
   dielectric_properties_frequency_hz?: number
 }
@@ -119,14 +143,21 @@ export type PcbStackupLayer =
   | PcbDielectricStackupLayer
 expectTypesMatch<PcbStackupLayer, z.infer<typeof pcb_stackup_layer>>(true)
 
-export const pcb_stackup = z.object({
-  type: z.literal("pcb_stackup"),
-  pcb_stackup_id: getZodPrefixedIdWithDefault("pcb_stackup"),
-  pcb_board_id: z.string(),
-  subcircuit_id: z.string().optional(),
-  plated_hole_copper_thickness: positive_length.optional(),
-  layers: z.array(pcb_stackup_layer).min(1),
-})
+export const pcb_stackup = z
+  .object({
+    type: z.literal("pcb_stackup"),
+    pcb_stackup_id: getZodPrefixedIdWithDefault("pcb_stackup"),
+    pcb_board_id: z.string().describe("Board described by this stackup"),
+    subcircuit_id: z.string().optional(),
+    plated_hole_copper_thickness: positive_length
+      .optional()
+      .describe("Copper thickness of plated hole and via barrel walls in mm"),
+    layers: z
+      .array(pcb_stackup_layer)
+      .min(1)
+      .describe("Physical layers ordered from top to bottom"),
+  })
+  .describe("Physical layer construction and material data for a PCB board")
 
 export type PcbStackupInput = z.input<typeof pcb_stackup>
 

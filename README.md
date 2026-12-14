@@ -3536,7 +3536,7 @@ interface PcbSoldermaskStackupLayer {
   /** Soldermask relative permittivity. */
   relative_permittivity?: number
   /** Dielectric characteristics by frequency in hertz. */
-  dielectric_characteristics_by_frequency?: DielectricCharacteristic[]
+  dielectric_characteristics?: DielectricCharacteristic[]
 }
 
 /** Optional material data at one frequency. */
@@ -3573,7 +3573,7 @@ interface PcbDielectricStackupLayer {
   /** Dielectric loss tangent, Df. */
   loss_tangent?: number
   /** Dielectric characteristics by frequency in hertz. */
-  dielectric_characteristics_by_frequency?: DielectricCharacteristic[]
+  dielectric_characteristics?: DielectricCharacteristic[]
   /** Frequency in Hz at which relative_permittivity and loss_tangent were measured. */
   dielectric_properties_frequency_hz?: number
 }
