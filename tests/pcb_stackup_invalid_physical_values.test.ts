@@ -13,8 +13,12 @@ test("pcb_stackup rejects nonfinite and out-of-range physical values", () => {
   for (const { layer, positive, nonnegative } of [
     {
       layer: { layer_type: "soldermask" },
-      positive: ["thickness", "relative_permittivity"],
-      nonnegative: [],
+      positive: [
+        "thickness",
+        "relative_permittivity",
+        "dielectric_properties_frequency_hz",
+      ],
+      nonnegative: ["loss_tangent"],
     },
     {
       layer: { layer_type: "copper", layer: "top", thickness: 0.035 },

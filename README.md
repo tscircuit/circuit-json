@@ -3535,6 +3535,10 @@ interface PcbSoldermaskStackupLayer {
   thickness?: Length
   /** Soldermask relative permittivity. */
   relative_permittivity?: number
+  /** Soldermask loss tangent, Df. */
+  loss_tangent?: number
+  /** Reference frequency in Hz for soldermask permittivity and loss tangent. */
+  dielectric_properties_frequency_hz?: number
 }
 
 /** A copper layer in the physical board stack. */
