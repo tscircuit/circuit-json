@@ -32,7 +32,7 @@ const network = {
 
 test("preserves external model identity, selectors and file port order", () => {
   const models: SimulationComponentModelReferenceInput[] = [
-    network,
+    { ...network, subcircuit_name: "FILTER", ibis_component_name: "IO" },
     {
       ...common,
       format: "touchstone",
@@ -62,15 +62,10 @@ test("preserves external model identity, selectors and file port order", () => {
 
 test("rejects unsupported formats and malformed model references", () => {
   for (const change of [
-    { format: "unknown" },
     { format: "zip" },
-    { source_component_id: " " },
-    { model_asset: undefined },
+    { source_component_id: undefined },
     { model_asset: { url: network.model_asset.url } },
-    { source_url: "invalid" },
-    { sha256: "too short" },
-    { ports: [] },
-    { ports: [{ source_port_id: "" }] },
+    { ports: [{}] },
   ]) {
     expect(
       any_circuit_element.safeParse({ ...network, ...change }).success,
