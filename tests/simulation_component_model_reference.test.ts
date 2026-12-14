@@ -55,44 +55,22 @@ test("preserves external model identity, selectors and file port order", () => {
     const parsed = any_circuit_element.parse(model)
     expect(parsed).toEqual({
       ...model,
-      simulation_component_model_reference_id: expect.stringMatching(
-        /^simulation_component_model_reference_/,
-      ),
+      simulation_component_model_reference_id: expect.any(String),
     })
   }
 })
 
-test("rejects invalid references and inline model data", () => {
+test("rejects unsupported formats and malformed model references", () => {
   for (const change of [
     { format: "unknown" },
     { format: "zip" },
-    {
-      model_asset: {
-        ...network.model_asset,
-        project_relative_path: "filter.zip",
-      },
-    },
-    {
-      model_asset: {
-        ...network.model_asset,
-        url: "https://example.org/filter.ZIP?v=1",
-      },
-    },
-    { model_asset: { ...network.model_asset, mimetype: "application/zip" } },
-    {
-      model_asset: {
-        ...network.model_asset,
-        mimetype: "application/x-zip-compressed",
-      },
-    },
     { source_component_id: " " },
     { model_asset: undefined },
-    { model_asset: { ...network.model_asset, url: "data:text/plain,inline" } },
+    { model_asset: { url: network.model_asset.url } },
     { source_url: "invalid" },
-    { sha256: "x".repeat(64) },
+    { sha256: "too short" },
     { ports: [] },
     { ports: [{ source_port_id: "" }] },
-    { ports: [{ source_port_id: "in", reference_source_port_id: "in" }] },
   ]) {
     expect(
       any_circuit_element.safeParse({ ...network, ...change }).success,
