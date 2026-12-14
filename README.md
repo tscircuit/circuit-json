@@ -3539,7 +3539,7 @@ interface PcbSoldermaskStackupLayer {
   dielectric_characteristics_by_frequency?: DielectricCharacteristic[]
 }
 
-/** Material data reported at one frequency, with at least one of Dk or Df. */
+/** Optional material data at one frequency. */
 interface DielectricCharacteristic {
   frequency_hz: number
   relative_permittivity?: number

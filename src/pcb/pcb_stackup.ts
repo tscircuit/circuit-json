@@ -11,18 +11,11 @@ const nonnegative_number = z.number().finite().nonnegative()
 
 const dielectric_characteristics_by_frequency = z
   .array(
-    z
-      .object({
-        frequency_hz: positive_number,
-        relative_permittivity: positive_number.optional(),
-        loss_tangent: nonnegative_number.optional(),
-      })
-      .refine(
-        (row) =>
-          row.relative_permittivity !== undefined ||
-          row.loss_tangent !== undefined,
-        "Supply relative_permittivity or loss_tangent at this frequency",
-      ),
+    z.object({
+      frequency_hz: positive_number,
+      relative_permittivity: positive_number.optional(),
+      loss_tangent: nonnegative_number.optional(),
+    }),
   )
   .optional()
   .describe("Dielectric characteristics by frequency in hertz")
@@ -55,7 +48,7 @@ expectTypesMatch<
   z.infer<typeof pcb_stackup_soldermask_layer>
 >(true)
 
-/** Material data reported at one frequency, with at least one of Dk or Df. */
+/** Optional material data at one frequency. */
 export interface DielectricCharacteristic {
   frequency_hz: number
   relative_permittivity?: number
