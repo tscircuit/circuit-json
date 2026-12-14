@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { pcb_stackup } from "src"
+import { pcb_stackup, pcb_stackup_layer } from "src"
 
 test("stackup retains optional material properties", () => {
   const stackup = pcb_stackup.parse({
@@ -64,4 +64,21 @@ test("stackup retains optional material properties", () => {
       ],
     }).success,
   ).toBe(true)
+})
+
+test("soldermask and dielectric conductivity preserves zero and stays unknown when omitted", () => {
+  const dielectric = {
+    layer_type: "dielectric" as const,
+    thickness: 1,
+    relative_permittivity: 4,
+    loss_tangent: 0.02,
+    dielectric_properties_frequency_hz: 1e9,
+  }
+  for (const layer of [{ layer_type: "soldermask" } as const, dielectric]) {
+    expect(pcb_stackup_layer.parse(layer)).toEqual(layer)
+    for (const electrical_conductivity_s_per_m of [0, 1e-12]) {
+      const explicit = { ...layer, electrical_conductivity_s_per_m }
+      expect(pcb_stackup_layer.parse(explicit)).toEqual(explicit)
+    }
+  }
 })

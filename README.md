@@ -3535,6 +3535,8 @@ interface PcbSoldermaskStackupLayer {
   thickness?: Length
   /** Soldermask relative permittivity. */
   relative_permittivity?: number
+  /** Soldermask electrical conductivity in S/m, omitted when unknown. */
+  electrical_conductivity_s_per_m?: number
 }
 
 /** A copper layer in the physical board stack. */
@@ -3544,7 +3546,7 @@ interface PcbCopperStackupLayer {
   layer: LayerRef
   /** Copper thickness in mm. */
   thickness: Length
-  /** Electrical conductivity in S/m, consumers may assume 5.8e7 (annealed copper) when omitted. */
+  /** Electrical conductivity in S/m, omitted when unknown. */
   electrical_conductivity_s_per_m?: number
   /** RMS copper surface roughness in mm. */
   rms_surface_roughness?: Length
@@ -3561,6 +3563,8 @@ interface PcbDielectricStackupLayer {
   thickness: Length
   /** Dielectric relative permittivity, Dk. */
   relative_permittivity?: number
+  /** Dielectric conductivity in S/m should be finite and nonnegative. Do not infer broadband conductivity from a single loss tangent. */
+  electrical_conductivity_s_per_m?: number
   /** Dielectric loss tangent, Df. */
   loss_tangent?: number
   /** Frequency in Hz at which relative_permittivity and loss_tangent were measured. */

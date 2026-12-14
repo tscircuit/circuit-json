@@ -17,6 +17,12 @@ export const pcb_stackup_soldermask_layer = z.object({
   relative_permittivity: positive_number
     .optional()
     .describe("Soldermask relative permittivity"),
+  electrical_conductivity_s_per_m: z
+    .number()
+    .optional()
+    .describe(
+      "Soldermask electrical conductivity in S/m, omitted when unknown",
+    ),
 })
 
 /** A soldermask layer in the physical board stack. */
@@ -26,6 +32,8 @@ export interface PcbSoldermaskStackupLayer {
   thickness?: Length
   /** Soldermask relative permittivity. */
   relative_permittivity?: number
+  /** Soldermask electrical conductivity in S/m, omitted when unknown. */
+  electrical_conductivity_s_per_m?: number
 }
 expectTypesMatch<
   PcbSoldermaskStackupLayer,
@@ -38,9 +46,7 @@ export const pcb_stackup_copper_layer = z.object({
   thickness: positive_length.describe("Copper thickness in mm"),
   electrical_conductivity_s_per_m: positive_number
     .optional()
-    .describe(
-      "Electrical conductivity in S/m, consumers may assume 5.8e7 (annealed copper) when omitted",
-    ),
+    .describe("Electrical conductivity in S/m, omitted when unknown"),
   rms_surface_roughness: nonnegative_length
     .optional()
     .describe("RMS copper surface roughness in mm"),
@@ -53,7 +59,7 @@ export interface PcbCopperStackupLayer {
   layer: LayerRef
   /** Copper thickness in mm. */
   thickness: Length
-  /** Electrical conductivity in S/m, consumers may assume 5.8e7 (annealed copper) when omitted. */
+  /** Electrical conductivity in S/m, omitted when unknown. */
   electrical_conductivity_s_per_m?: number
   /** RMS copper surface roughness in mm. */
   rms_surface_roughness?: Length
@@ -77,6 +83,10 @@ export const pcb_stackup_dielectric_layer = z.object({
   relative_permittivity: positive_number
     .optional()
     .describe("Dielectric relative permittivity, Dk"),
+  electrical_conductivity_s_per_m: z
+    .number()
+    .optional()
+    .describe("Dielectric conductivity in S/m, omitted when unknown"),
   loss_tangent: nonnegative_number
     .optional()
     .describe("Dielectric loss tangent, Df"),
@@ -98,6 +108,8 @@ export interface PcbDielectricStackupLayer {
   thickness: Length
   /** Dielectric relative permittivity, Dk. */
   relative_permittivity?: number
+  /** Dielectric conductivity in S/m should be finite and nonnegative. Do not infer broadband conductivity from a single loss tangent. */
+  electrical_conductivity_s_per_m?: number
   /** Dielectric loss tangent, Df. */
   loss_tangent?: number
   /** Frequency in Hz at which relative_permittivity and loss_tangent were measured. */
