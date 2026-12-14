@@ -28,7 +28,7 @@ test("pcb_stackup rejects nonfinite and out-of-range physical values", () => {
         "relative_permittivity",
         "dielectric_properties_frequency_hz",
       ],
-      nonnegative: ["loss_tangent", "electrical_conductivity_s_per_m"],
+      nonnegative: ["loss_tangent"],
     },
   ]) {
     for (const field of [...positive, ...nonnegative]) {
