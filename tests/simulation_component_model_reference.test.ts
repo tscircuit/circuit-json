@@ -33,7 +33,11 @@ const network = {
 test("preserves external model identity, selectors and file port order", () => {
   const models: SimulationComponentModelReferenceInput[] = [
     network,
-    { ...common, format: "touchstone", model_asset: modelAsset("unknown.ts") },
+    {
+      ...common,
+      format: "touchstone",
+      model_asset: { ...modelAsset("unknown.ts"), url: "./models/unknown.ts" },
+    },
     {
       ...common,
       format: "spice",
@@ -61,6 +65,26 @@ test("preserves external model identity, selectors and file port order", () => {
 test("rejects invalid references and inline model data", () => {
   for (const change of [
     { format: "unknown" },
+    { format: "zip" },
+    {
+      model_asset: {
+        ...network.model_asset,
+        project_relative_path: "filter.zip",
+      },
+    },
+    {
+      model_asset: {
+        ...network.model_asset,
+        url: "https://example.org/filter.ZIP?v=1",
+      },
+    },
+    { model_asset: { ...network.model_asset, mimetype: "application/zip" } },
+    {
+      model_asset: {
+        ...network.model_asset,
+        mimetype: "application/x-zip-compressed",
+      },
+    },
     { source_component_id: " " },
     { model_asset: undefined },
     { model_asset: { ...network.model_asset, url: "data:text/plain,inline" } },

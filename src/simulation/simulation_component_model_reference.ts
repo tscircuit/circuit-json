@@ -13,11 +13,7 @@ const reference = z.object({
     "simulation_component_model_reference",
   ),
   source_component_id: nonblank,
-  model_asset: asset.extend({
-    project_relative_path: nonblank,
-    url: external_url,
-    mimetype: nonblank,
-  }),
+  model_asset: asset,
   manufacturer: nonblank.optional(),
   manufacturer_part_number: nonblank.optional(),
   source_url: external_url.optional(),
@@ -56,6 +52,19 @@ export const simulation_component_model_reference = z
         .describe("Physical source ports in file order, starting with port 1"),
     }),
   ])
+  .refine(
+    ({ model_asset: { url, project_relative_path, mimetype } }) =>
+      !/^\s*data:/i.test(url) &&
+      !/\.zip$/i.test(project_relative_path) &&
+      !/\.zip$/i.test(url.replace(/[?#].*$/, "")) &&
+      !/^application\/(?:zip|x-zip(?:-compressed)?)$/i.test(
+        mimetype.replace(/;.*/, "").trim(),
+      ),
+    {
+      path: ["model_asset"],
+      message: "Reference an external, unpacked model file",
+    },
+  )
   .describe("References an external simulation model for a source component")
 
 export type SimulationComponentModelReference = z.infer<

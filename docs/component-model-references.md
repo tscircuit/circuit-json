@@ -33,8 +33,9 @@ For example, this fictional two-port S-parameter file uses a shared return.
 }
 ```
 
-Use the asset URL for the file and `source_url` for its original publication
-page. Both accept HTTP(S) links. Include the file's 64-digit hexadecimal
+Use the standard `asset` fields to reference the unpacked model file directly.
+ZIP archives and inline data URLs are unsupported. Use `source_url` for the
+original HTTP(S) publication page. Include the file's 64-digit hexadecimal
 `sha256` when available. Record only known provenance and respect the
 publisher's license. Keep proprietary file contents outside Circuit JSON.
 
