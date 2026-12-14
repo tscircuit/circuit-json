@@ -3531,10 +3531,19 @@ interface PcbStackup {
 /** A soldermask layer in the physical board stack. */
 interface PcbSoldermaskStackupLayer {
   layer_type: "soldermask"
-  /** Soldermask thickness in mm, omitted when unknown. */
+  /** Soldermask thickness in mm, zero for bare copper, omitted when unknown. */
   thickness?: Length
   /** Soldermask relative permittivity. */
   relative_permittivity?: number
+  /** Dielectric characteristics by frequency in hertz. */
+  dielectric_characteristics?: DielectricCharacteristic[]
+}
+
+/** Optional material data at one frequency. */
+interface DielectricCharacteristic {
+  frequency_hz: number
+  relative_permittivity?: number
+  loss_tangent?: number
 }
 
 /** A copper layer in the physical board stack. */
@@ -3563,12 +3572,16 @@ interface PcbDielectricStackupLayer {
   relative_permittivity?: number
   /** Dielectric loss tangent, Df. */
   loss_tangent?: number
+  /** Dielectric characteristics by frequency in hertz. */
+  dielectric_characteristics?: DielectricCharacteristic[]
   /** Frequency in Hz at which relative_permittivity and loss_tangent were measured. */
   dielectric_properties_frequency_hz?: number
 }
 
 type PcbStackupLayer =
-  PcbSoldermaskStackupLayer | PcbCopperStackupLayer | PcbDielectricStackupLayer
+  | PcbSoldermaskStackupLayer
+  | PcbCopperStackupLayer
+  | PcbDielectricStackupLayer
 ```
 
 ### PcbStiffener
