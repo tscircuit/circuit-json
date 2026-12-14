@@ -24,13 +24,8 @@ const dielectric_characteristics_by_frequency = z
         "Supply relative_permittivity or loss_tangent at this frequency",
       ),
   )
-  .min(1)
-  .refine(
-    (rows) => new Set(rows.map((row) => row.frequency_hz)).size === rows.length,
-    "Combine values at the same frequency into one row",
-  )
   .optional()
-  .describe("Dielectric characteristics at distinct frequencies in hertz")
+  .describe("Dielectric characteristics by frequency in hertz")
 
 export const pcb_stackup_soldermask_layer = z.object({
   layer_type: z.literal("soldermask").describe("Soldermask layer"),
@@ -52,7 +47,7 @@ export interface PcbSoldermaskStackupLayer {
   thickness?: Length
   /** Soldermask relative permittivity. */
   relative_permittivity?: number
-  /** Dielectric characteristics at distinct frequencies in hertz. */
+  /** Dielectric characteristics by frequency in hertz. */
   dielectric_characteristics_by_frequency?: DielectricCharacteristic[]
 }
 expectTypesMatch<
@@ -136,7 +131,7 @@ export interface PcbDielectricStackupLayer {
   relative_permittivity?: number
   /** Dielectric loss tangent, Df. */
   loss_tangent?: number
-  /** Dielectric characteristics at distinct frequencies in hertz. */
+  /** Dielectric characteristics by frequency in hertz. */
   dielectric_characteristics_by_frequency?: DielectricCharacteristic[]
   /** Frequency in Hz at which relative_permittivity and loss_tangent were measured. */
   dielectric_properties_frequency_hz?: number
