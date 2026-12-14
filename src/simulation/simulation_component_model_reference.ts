@@ -9,8 +9,6 @@ export const simulation_component_model_reference = z.object({
   source_component_id: z.string(),
   format: z.string(),
   model_asset: asset,
-  manufacturer: z.string().optional(),
-  source_url: z.string().optional(),
   subcircuit_name: z.string().optional(),
   ibis_component_name: z.string().optional(),
   ports: z

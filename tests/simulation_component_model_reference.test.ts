@@ -19,8 +19,6 @@ const network = {
   ...common,
   format: "touchstone",
   model_asset: modelAsset("filter.s2p"),
-  manufacturer: "Example",
-  source_url: "https://example.org/filter",
   ports: [
     { source_port_id: "out", reference_source_port_id: "gnd" },
     { source_port_id: "in", reference_source_port_id: "gnd" },
