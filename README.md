@@ -58,7 +58,7 @@ https://github.com/user-attachments/assets/2f28b7ba-689e-4d80-85b2-5bdef84b41f8
     - [SourceConfusingNetNameWarning](#sourceconfusingnetnamewarning)
     - [SourceDatasheet](#sourcedatasheet)
     - [SourceFailedToCreateComponentError](#sourcefailedtocreatecomponenterror)
-    - [SourceFirmwareCompatibilityError](#sourcefirmwarecompatibilityerror)
+    - [SourceFirmwareCompatibilityWarning](#sourcefirmwarecompatibilitywarning)
     - [SourceGroup](#sourcegroup)
     - [SourceI2cMisconfiguredError](#sourcei2cmisconfigurederror)
     - [SourceInterconnect](#sourceinterconnect)
@@ -608,23 +608,22 @@ interface SourceFailedToCreateComponentError extends BaseCircuitJsonError {
 }
 ```
 
-### SourceFirmwareCompatibilityError
+### SourceFirmwareCompatibilityWarning
 
-[Source](https://github.com/tscircuit/circuit-json/blob/main/src/source/source_firmware_compatibility_error.ts)
-
-Required support hardware or a selected firmware pin configuration is incompatible with the circuit.
+[Source](https://github.com/tscircuit/circuit-json/blob/main/src/source/source_firmware_compatibility_warning.ts)
 
 ```typescript
-interface SourceFirmwareCompatibilityError extends BaseCircuitJsonError {
-  type: "source_firmware_compatibility_error"
-  source_firmware_compatibility_error_id: string
-  error_type: "source_firmware_compatibility_error"
+interface SourceFirmwareCompatibilityWarning {
+  type: "source_firmware_compatibility_warning"
+  source_firmware_compatibility_warning_id: string
+  warning_type: "source_firmware_compatibility_warning"
   rule: FirmwareCompatibilityRule
   source_component_ids: string[]
   source_port_ids: string[]
+  subcircuit_id?: string
+  message: string
 }
 ```
-
 
 ### SourceGroup
 

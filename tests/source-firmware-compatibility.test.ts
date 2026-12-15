@@ -30,16 +30,17 @@ test("MSPM0 reference and TPS63031 control requirements survive Circuit JSON par
     source_port.safeParse({ ...reference, min_decoupling_capacitance: 0 })
       .success,
   ).toBe(false)
-  expect(
-    any_circuit_element.parse({
-      type: "source_firmware_compatibility_error",
-      message: "U1.VREF+ requires a reference capacitor",
-      rule: "required_capacitor_missing",
-      source_component_ids: ["source_component_mcu"],
-      source_port_ids: [reference.source_port_id],
-    }),
-  ).toMatchObject({
-    error_type: "source_firmware_compatibility_error",
+  const warning = any_circuit_element.parse({
+    type: "source_firmware_compatibility_warning",
+    message: "U1.VREF+ requires a reference capacitor",
+    rule: "required_capacitor_missing",
+    source_component_ids: ["source_component_mcu"],
+    source_port_ids: [reference.source_port_id],
+  })
+  expect(warning).toMatchObject({
+    warning_type: "source_firmware_compatibility_warning",
     rule: "required_capacitor_missing",
   })
+  expect(warning).not.toHaveProperty("error_type")
+  expect(warning).not.toHaveProperty("is_fatal")
 })
