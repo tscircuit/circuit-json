@@ -3,11 +3,7 @@ import { getZodPrefixedIdWithDefault } from "src/common"
 import { expectTypesMatch } from "src/utils/expect-types-match"
 
 export const firmware_compatibility_rule = z.enum([
-  "control_mode_unspecified",
-  "control_connection_invalid",
-  "controller_power_removed",
   "required_capacitor_missing",
-  "decoupling_capacitance_out_of_range",
   "configuration_incomplete",
 ])
 export type FirmwareCompatibilityRule = z.infer<
