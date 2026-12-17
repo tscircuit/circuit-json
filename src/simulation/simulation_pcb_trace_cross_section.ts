@@ -13,7 +13,7 @@ export interface SimulationPcbTraceCrossSection {
   type: "simulation_pcb_trace_cross_section"
   simulation_pcb_trace_cross_section_id: string
   simulation_pcb_transient_channel_simulation_id: string
-  /** The trace this span belongs to. Its conductor sits at x = 0. */
+  /** The trace this span belongs to. Its conductor sits at x = 0. Heights (z) are measured from the lower face of the bottom copper. */
   pcb_trace_id: string
   layer: LayerRef
   /** Ends of the span in board coordinates. */
@@ -40,7 +40,7 @@ export interface SimulationPcbTraceCrossSectionConductor {
 /** A solid copper plane that carries the return current. */
 export interface SimulationPcbTraceCrossSectionReferencePlane {
   layer: LayerRef
-  /** Height of the plane's upper face above the board bottom in mm. */
+  /** Height of the plane's face nearer the span's conductors, above the board bottom in mm. */
   z: Length
 }
 
