@@ -23,6 +23,12 @@ export const source_pin_attributes = z.object({
   is_output: z.boolean().optional(),
   is_bidirectional: z.boolean().optional(),
   is_passive: z.boolean().optional(),
+  differential_pair: z
+    .object({
+      name: z.string().trim().min(1),
+      polarity: z.enum(["positive", "negative"]),
+    })
+    .optional(),
   can_use_tri_state: z.boolean().optional(),
   is_using_tri_state: z.boolean().optional(),
   can_use_open_collector: z.boolean().optional(),
@@ -81,6 +87,11 @@ export interface SourcePinAttributes {
   is_output?: boolean
   is_bidirectional?: boolean
   is_passive?: boolean
+  /** Pair name scoped to this component. Contacts may share a polarity without being shorted internally. */
+  differential_pair?: {
+    name: string
+    polarity: "positive" | "negative"
+  }
   can_use_tri_state?: boolean
   is_using_tri_state?: boolean
   can_use_open_collector?: boolean

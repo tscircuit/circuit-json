@@ -853,6 +853,11 @@ interface SourcePinAttributes {
   is_output?: boolean
   is_bidirectional?: boolean
   is_passive?: boolean
+  /** Pair name scoped to this component. Contacts may share a polarity without being shorted internally. */
+  differential_pair?: {
+    name: string
+    polarity: "positive" | "negative"
+  }
   can_use_tri_state?: boolean
   is_using_tri_state?: boolean
   can_use_open_collector?: boolean

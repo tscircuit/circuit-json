@@ -140,3 +140,25 @@ test("source_port preserves device direction, GPIO, and output-mode attributes",
     false,
   )
 })
+
+test("passive contacts preserve a component-local pair name and polarity", () => {
+  const contact = {
+    type: "source_port" as const,
+    name: "A6",
+    source_port_id: "source_port_1",
+    is_passive: true,
+  }
+  for (const polarity of ["positive", "negative"] as const) {
+    const port = { ...contact, differential_pair: { name: "USB", polarity } }
+    expect(source_port.parse(JSON.parse(JSON.stringify(port)))).toEqual(port)
+  }
+  for (const differential_pair of [
+    { name: " ", polarity: "positive" },
+    { name: "USB", polarity: "unknown" },
+    { name: "USB" },
+  ]) {
+    expect(
+      source_port.safeParse({ ...contact, differential_pair }).success,
+    ).toBe(false)
+  }
+})
