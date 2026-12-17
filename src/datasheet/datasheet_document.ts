@@ -41,7 +41,7 @@ const schema = z
   )
 
 /** A printable document containing ordered datasheet blocks. */
-export interface DatasheetDocument {
+export type DatasheetDocument = {
   type: "datasheet_document"
   datasheet_document_id: string
   name?: string
