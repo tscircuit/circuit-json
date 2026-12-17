@@ -123,6 +123,8 @@ test("dates and flat metadata, axis bounds and ticks are validated", () => {
     paper_size: "letter",
     section_numbering: "decimal",
   }
+  const record: Record<string, unknown> = datasheet_document.parse(doc)
+  expect(record.type).toBe("datasheet_document")
   expect(
     datasheet_document.safeParse({ ...doc, date: "unknown" }).success,
   ).toBe(false)
