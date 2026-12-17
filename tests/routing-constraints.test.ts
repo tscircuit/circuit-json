@@ -47,6 +47,7 @@ test("pair polarity and explicit shared length references survive serialization"
     differential_pair: {
       positive_source_trace_id: "clock_plus",
       negative_source_trace_id: "clock_minus",
+      coupled_hop_index: 1,
       trace_gap: 0.12,
       max_uncoupled_length: 0.5,
     },
@@ -54,6 +55,17 @@ test("pair polarity and explicit shared length references survive serialization"
   expect(any_circuit_element.parse(JSON.parse(JSON.stringify(input)))).toEqual(
     input,
   )
+  for (const index of [-1, 0.5]) {
+    expect(
+      source_bus.safeParse({
+        ...input,
+        differential_pair: {
+          ...input.differential_pair,
+          coupled_hop_index: index,
+        },
+      }).success,
+    ).toBe(false)
+  }
 })
 
 test("routing violations use a dedicated bus constraint error with structured measurements", () => {

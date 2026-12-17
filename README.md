@@ -413,10 +413,13 @@ interface SourceBus {
   target_impedance?: number
   /** Intended differential characteristic impedance, in ohms. */
   target_differential_impedance?: number
-  /** Ordered polarity for a resolved point-to-point differential pair. */
+  /** Ordered polarity for a resolved differential pair. */
   differential_pair?: {
     positive_source_trace_id: string
     negative_source_trace_id: string
+    /** Zero-based hop to couple on both ordered traces. Hop i connects
+     * connected_source_port_ids[i] to connected_source_port_ids[i + 1]. */
+    coupled_hop_index?: number
     trace_gap?: number
     max_uncoupled_length?: number
   }
