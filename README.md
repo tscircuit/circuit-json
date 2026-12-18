@@ -58,6 +58,7 @@ https://github.com/user-attachments/assets/2f28b7ba-689e-4d80-85b2-5bdef84b41f8
     - [SourceConfusingNetNameWarning](#sourceconfusingnetnamewarning)
     - [SourceDatasheet](#sourcedatasheet)
     - [SourceFailedToCreateComponentError](#sourcefailedtocreatecomponenterror)
+    - [SourceFirmwareCompatibilityWarning](#sourcefirmwarecompatibilitywarning)
     - [SourceGroup](#sourcegroup)
     - [SourceI2cMisconfiguredError](#sourcei2cmisconfigurederror)
     - [SourceInterconnect](#sourceinterconnect)
@@ -475,6 +476,8 @@ interface SourceComponentAvailabilityWarning {
 
 [Source](https://github.com/tscircuit/circuit-json/blob/main/src/source/base/source_component_base.ts)
 
+Component is intentionally omitted from assembly.
+
 ```typescript
 interface SourceComponentBase {
   type: "source_component"
@@ -483,6 +486,8 @@ interface SourceComponentBase {
   name: string
   manufacturer_part_number?: string
   supplier_part_numbers?: Partial<Record<SupplierName, string[]>>
+  /** Component is intentionally omitted from assembly. */
+  do_not_place?: boolean
   display_value?: string
   display_name?: string
   are_pins_interchangeable?: boolean
@@ -600,6 +605,23 @@ interface SourceFailedToCreateComponentError extends BaseCircuitJsonError {
     x?: number
     y?: number
   }
+}
+```
+
+### SourceFirmwareCompatibilityWarning
+
+[Source](https://github.com/tscircuit/circuit-json/blob/main/src/source/source_firmware_compatibility_warning.ts)
+
+```typescript
+interface SourceFirmwareCompatibilityWarning {
+  type: "source_firmware_compatibility_warning"
+  source_firmware_compatibility_warning_id: string
+  warning_type: "source_firmware_compatibility_warning"
+  rule: FirmwareCompatibilityRule
+  source_component_ids: string[]
+  source_port_ids: string[]
+  subcircuit_id?: string
+  message: string
 }
 ```
 
