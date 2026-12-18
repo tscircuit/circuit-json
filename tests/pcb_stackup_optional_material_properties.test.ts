@@ -27,9 +27,9 @@ test("stackup retains optional material properties", () => {
         thickness: "1.5mm",
         dielectric_characteristics: [
           { frequency_hz: 1e8, relative_permittivity: 4.2 },
+          { frequency_hz: 1e9, loss_tangent: 0.02 },
         ],
         loss_tangent: 0.02,
-        dielectric_properties_frequency_hz: 1e9,
       },
     ],
   })
@@ -60,9 +60,9 @@ test("stackup retains optional material properties", () => {
         thickness: 1.5,
         dielectric_characteristics: [
           { frequency_hz: 1e8, relative_permittivity: 4.2 },
+          { frequency_hz: 1e9, loss_tangent: 0.02 },
         ],
         loss_tangent: 0.02,
-        dielectric_properties_frequency_hz: 1e9,
       },
     ],
   })
