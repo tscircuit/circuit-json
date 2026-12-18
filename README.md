@@ -3574,8 +3574,6 @@ interface PcbDielectricStackupLayer {
   loss_tangent?: number
   /** Dielectric characteristics by frequency in hertz. */
   dielectric_characteristics?: DielectricCharacteristic[]
-  /** Frequency in Hz at which relative_permittivity and loss_tangent were measured. */
-  dielectric_properties_frequency_hz?: number
 }
 
 type PcbStackupLayer =

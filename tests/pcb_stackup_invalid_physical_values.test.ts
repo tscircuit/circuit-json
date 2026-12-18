@@ -23,11 +23,7 @@ test("pcb_stackup rejects nonfinite and out-of-range physical values", () => {
     },
     {
       layer: { layer_type: "dielectric", thickness: 1 },
-      positive: [
-        "thickness",
-        "relative_permittivity",
-        "dielectric_properties_frequency_hz",
-      ],
+      positive: ["thickness", "relative_permittivity"],
       nonnegative: ["loss_tangent"],
     },
   ]) {
