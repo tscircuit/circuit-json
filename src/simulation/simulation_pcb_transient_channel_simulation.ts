@@ -36,6 +36,12 @@ export interface SimulationPcbTransientChannelSimulation {
    * default for the simulation consumer to interpret.
    */
   aggressor_disabled?: boolean
+  /**
+   * IBIS column used for every buffer in the simulation: "typical" uses
+   * `typ`, "minimum" uses `min` and "maximum" uses `max`. A value the IBIS
+   * file leaves as NA uses its `typ` column. Absent means "typical".
+   */
+  ibis_corner?: "typical" | "minimum" | "maximum"
 }
 
 export const simulation_pcb_transient_channel_simulation = z
@@ -53,6 +59,7 @@ export const simulation_pcb_transient_channel_simulation = z
       .optional(),
     aggressor_pattern: z.string().trim().optional(),
     aggressor_disabled: z.boolean().optional(),
+    ibis_corner: z.enum(["typical", "minimum", "maximum"]).optional(),
   })
   .describe("Defines a PCB transient channel simulation run")
 
