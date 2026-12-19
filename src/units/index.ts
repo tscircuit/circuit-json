@@ -158,6 +158,7 @@ export const timestamp = z.string().datetime()
  */
 export const rotation = z
   .string()
+  .trim()
   .or(z.number())
   .transform((arg): number => {
     if (typeof arg === "number") return arg
