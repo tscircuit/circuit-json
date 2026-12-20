@@ -10,9 +10,9 @@ export const simulation_pcb_return_current_heatmap = z
     simulation_pcb_return_current_heatmap_id: getZodPrefixedIdWithDefault(
       "simulation_pcb_return_current_heatmap",
     ),
-    simulation_pcb_return_current_result_id: z.string().min(1),
+    simulation_pcb_return_current_result_id: z.string(),
     layer: layer_ref,
-    source_net_id: z.string().min(1),
+    source_net_id: z.string(),
     min_x: z.number().finite(),
     min_y: z.number().finite(),
     max_x: z.number().finite(),

@@ -9,28 +9,48 @@ const nonnegative_length = length.pipe(z.number().finite().nonnegative())
 const positive_number = z.number().finite().positive()
 const nonnegative_number = z.number().finite().nonnegative()
 
+const dielectric_characteristics = z
+  .array(
+    z.object({
+      frequency_hz: positive_number,
+      relative_permittivity: positive_number.optional(),
+      loss_tangent: nonnegative_number.optional(),
+    }),
+  )
+  .optional()
+
 export const pcb_stackup_soldermask_layer = z.object({
   layer_type: z.literal("soldermask").describe("Soldermask layer"),
-  thickness: positive_length
+  thickness: nonnegative_length
     .optional()
     .describe("Soldermask thickness in mm, omitted when unknown"),
   relative_permittivity: positive_number
     .optional()
     .describe("Soldermask relative permittivity"),
+  dielectric_characteristics,
 })
 
 /** A soldermask layer in the physical board stack. */
 export interface PcbSoldermaskStackupLayer {
   layer_type: "soldermask"
-  /** Soldermask thickness in mm, omitted when unknown. */
+  /** Soldermask thickness in mm, zero for bare copper, omitted when unknown. */
   thickness?: Length
   /** Soldermask relative permittivity. */
   relative_permittivity?: number
+  /** Dielectric characteristics by frequency in hertz. */
+  dielectric_characteristics?: DielectricCharacteristic[]
 }
 expectTypesMatch<
   PcbSoldermaskStackupLayer,
   z.infer<typeof pcb_stackup_soldermask_layer>
 >(true)
+
+/** Optional material data at one frequency. */
+export interface DielectricCharacteristic {
+  frequency_hz: number
+  relative_permittivity?: number
+  loss_tangent?: number
+}
 
 export const pcb_stackup_copper_layer = z.object({
   layer_type: z.literal("copper").describe("Copper layer"),
@@ -80,11 +100,7 @@ export const pcb_stackup_dielectric_layer = z.object({
   loss_tangent: nonnegative_number
     .optional()
     .describe("Dielectric loss tangent, Df"),
-  dielectric_properties_frequency_hz: positive_number
-    .optional()
-    .describe(
-      "Frequency in Hz at which relative_permittivity and loss_tangent were measured",
-    ),
+  dielectric_characteristics,
 })
 
 /** An insulating layer in the physical board stack. */
@@ -100,8 +116,8 @@ export interface PcbDielectricStackupLayer {
   relative_permittivity?: number
   /** Dielectric loss tangent, Df. */
   loss_tangent?: number
-  /** Frequency in Hz at which relative_permittivity and loss_tangent were measured. */
-  dielectric_properties_frequency_hz?: number
+  /** Dielectric characteristics by frequency in hertz. */
+  dielectric_characteristics?: DielectricCharacteristic[]
 }
 expectTypesMatch<
   PcbDielectricStackupLayer,

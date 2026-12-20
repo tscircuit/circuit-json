@@ -11,6 +11,10 @@ test("stackup retains optional material properties", () => {
         layer_type: "soldermask",
         thickness: "0.02mm",
         relative_permittivity: 3.3,
+        dielectric_characteristics: [
+          { frequency_hz: 1e8, loss_tangent: 0 },
+          { frequency_hz: 1e9, relative_permittivity: 3.2, loss_tangent: 0.01 },
+        ],
       },
       {
         layer_type: "copper",
@@ -21,8 +25,11 @@ test("stackup retains optional material properties", () => {
       {
         layer_type: "dielectric",
         thickness: "1.5mm",
+        dielectric_characteristics: [
+          { frequency_hz: 1e8, relative_permittivity: 4.2 },
+          { frequency_hz: 1e9, loss_tangent: 0.02 },
+        ],
         loss_tangent: 0.02,
-        dielectric_properties_frequency_hz: 1e9,
       },
     ],
   })
@@ -33,7 +40,15 @@ test("stackup retains optional material properties", () => {
     pcb_board_id: "pcb_board_1",
     plated_hole_copper_thickness: 0.018,
     layers: [
-      { layer_type: "soldermask", thickness: 0.02, relative_permittivity: 3.3 },
+      {
+        layer_type: "soldermask",
+        thickness: 0.02,
+        relative_permittivity: 3.3,
+        dielectric_characteristics: [
+          { frequency_hz: 1e8, loss_tangent: 0 },
+          { frequency_hz: 1e9, relative_permittivity: 3.2, loss_tangent: 0.01 },
+        ],
+      },
       {
         layer_type: "copper",
         layer: "top",
@@ -43,8 +58,11 @@ test("stackup retains optional material properties", () => {
       {
         layer_type: "dielectric",
         thickness: 1.5,
+        dielectric_characteristics: [
+          { frequency_hz: 1e8, relative_permittivity: 4.2 },
+          { frequency_hz: 1e9, loss_tangent: 0.02 },
+        ],
         loss_tangent: 0.02,
-        dielectric_properties_frequency_hz: 1e9,
       },
     ],
   })

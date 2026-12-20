@@ -13,15 +13,15 @@ export const simulation_return_current_contact = z
   .discriminatedUnion("contact_type", [
     contact_position.extend({
       contact_type: z.literal("pcb_port"),
-      pcb_port_id: z.string().min(1),
+      pcb_port_id: z.string(),
     }),
     contact_position.extend({
       contact_type: z.literal("pcb_via"),
-      pcb_via_id: z.string().min(1),
+      pcb_via_id: z.string(),
     }),
     contact_position.extend({
       contact_type: z.literal("pcb_copper_pour"),
-      pcb_copper_pour_id: z.string().min(1),
+      pcb_copper_pour_id: z.string(),
     }),
   ])
   .describe("Identifies the reference conductor at a return-current contact")

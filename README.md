@@ -26,6 +26,7 @@ https://github.com/user-attachments/assets/2f28b7ba-689e-4d80-85b2-5bdef84b41f8
 
 ## Things You Can Do With Circuit JSON
 
+- Describe printable [authored datasheets](docs/authored-datasheets.md) with native schematic figures
 - Generate [Gerber files](https://github.com/tscircuit/circuit-json-to-gerber)
 - Generate and read [Specctra DSN Autorouting files](https://github.com/tscircuit/dsn-converter)
 - Generate [Pick'n'Place Files](https://github.com/tscircuit/circuit-json-to-pnp-csv)
@@ -3531,10 +3532,19 @@ interface PcbStackup {
 /** A soldermask layer in the physical board stack. */
 interface PcbSoldermaskStackupLayer {
   layer_type: "soldermask"
-  /** Soldermask thickness in mm, omitted when unknown. */
+  /** Soldermask thickness in mm, zero for bare copper, omitted when unknown. */
   thickness?: Length
   /** Soldermask relative permittivity. */
   relative_permittivity?: number
+  /** Dielectric characteristics by frequency in hertz. */
+  dielectric_characteristics?: DielectricCharacteristic[]
+}
+
+/** Optional material data at one frequency. */
+interface DielectricCharacteristic {
+  frequency_hz: number
+  relative_permittivity?: number
+  loss_tangent?: number
 }
 
 /** A copper layer in the physical board stack. */
@@ -3563,12 +3573,14 @@ interface PcbDielectricStackupLayer {
   relative_permittivity?: number
   /** Dielectric loss tangent, Df. */
   loss_tangent?: number
-  /** Frequency in Hz at which relative_permittivity and loss_tangent were measured. */
-  dielectric_properties_frequency_hz?: number
+  /** Dielectric characteristics by frequency in hertz. */
+  dielectric_characteristics?: DielectricCharacteristic[]
 }
 
 type PcbStackupLayer =
-  PcbSoldermaskStackupLayer | PcbCopperStackupLayer | PcbDielectricStackupLayer
+  | PcbSoldermaskStackupLayer
+  | PcbCopperStackupLayer
+  | PcbDielectricStackupLayer
 ```
 
 ### PcbStiffener
@@ -5178,6 +5190,12 @@ interface SimulationPcbTransientChannelSimulation {
   bit_rate_bps: number
   duration_ms?: number
   allow_unrouted_traces: boolean
+  /** Maximum XY gap, in millimeters, between the bounding boxes of the channel
+   * copper and nearby copper. A gap at the limit is included. At zero, the
+   * boxes must touch or overlap. If omitted, the signal-integrity pipeline
+   * defaults to 32 mm. */
+
+  nearby_copper_inclusion_distance?: Distance
   /**
    * Drive pattern for aggressors. Aggressors are output-capable pins coupled to
    * the simulation's channels, excluding the driver pins of all channels in

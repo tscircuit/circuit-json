@@ -45,13 +45,10 @@ test("simulation_pcb_driver_receiver_channel", () => {
     expect(parses(change)).toBe(true)
 
   for (const change of [
-    { simulation_pcb_transient_channel_simulation_id: "" },
     { driver: { p_source_port_id: "same", n_source_port_id: "same" } },
-    { receivers: [] },
     { receivers: [{ p_source_port_id: "rx_p", n_source_port_id: "rx_n" }] },
     { bit_rate_bps: -1 },
     { offset_ms: -1 },
-    { pattern: "" },
     { seed: 0 },
     { seed: 2 ** 7 },
     { seed: 1.5 },

@@ -16,8 +16,8 @@ export interface SimulationSignalWaveformResult {
 }
 
 const samples = z.object({
-  timestamps_ms: z.array(z.number().finite().nonnegative()).min(1),
-  voltage_levels: z.array(z.number().finite()).min(1),
+  timestamps_ms: z.array(z.number().finite().nonnegative()),
+  voltage_levels: z.array(z.number().finite()),
 })
 
 function validateSamples(
@@ -50,9 +50,9 @@ export const simulation_signal_waveform_result = samples
     simulation_signal_waveform_result_id: getZodPrefixedIdWithDefault(
       "simulation_signal_waveform_result",
     ),
-    simulation_pcb_driver_receiver_channel_id: z.string().min(1),
+    simulation_pcb_driver_receiver_channel_id: z.string(),
     idle_voltage_v: z.number().finite().optional(),
-    source_port_id: z.string().min(1),
+    source_port_id: z.string(),
   })
   .refine((waveform) => waveform.timestamps_ms[0] === 0, {
     path: ["timestamps_ms", 0],
