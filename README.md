@@ -75,6 +75,7 @@ https://github.com/user-attachments/assets/2f28b7ba-689e-4d80-85b2-5bdef84b41f8
     - [SourcePinMissingTraceWarning](#sourcepinmissingtracewarning)
     - [SourcePinMustBeConnectedError](#sourcepinmustbeconnectederror)
     - [SourcePort](#sourceport)
+    - [SourcePowerSwitchPath](#sourcepowerswitchpath)
     - [SourcePrintedPart](#sourceprintedpart)
     - [SourceProjectMetadata](#sourceprojectmetadata)
     - [SourcePropertyIgnoredWarning](#sourcepropertyignoredwarning)
@@ -959,6 +960,33 @@ interface SourcePort extends SourcePinAttributes {
   most_frequently_referenced_by_name?: string
   subcircuit_id?: string
   subcircuit_connectivity_map_key?: string
+}
+```
+
+### SourcePowerSwitchPath
+
+[Source](https://github.com/tscircuit/circuit-json/blob/main/src/source/source_power_switch_path.ts)
+
+One switched power channel whose input and output remain separate nets.
+
+```typescript
+/** One switched power channel whose input and output remain separate nets. */
+interface SourcePowerSwitchPath {
+  type: "source_power_switch_path"
+  source_power_switch_path_id: string
+  /** All referenced ports belong to this component. */
+  source_component_id: string
+  /** Parallel supply pins on one rail. Channels may share these pins. */
+  input_source_port_ids: string[]
+  /** Parallel load pins on the same switched output rail. */
+  output_source_port_ids: string[]
+  enable_source_port_id?: string
+  ground_source_port_id?: string
+  /** Configured current limit in amperes. Actual charging current can differ. */
+  nominal_current_limit?: number
+  /** Maximum output voltage rise rate during turn-on in volts per second. */
+  max_slew_rate?: number
+  subcircuit_id?: string
 }
 ```
 

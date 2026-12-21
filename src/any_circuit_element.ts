@@ -42,6 +42,7 @@ export const any_circuit_element = z.union([
   src.source_bus,
   src.source_port,
   src.source_component_internal_connection,
+  src.source_power_switch_path,
   src.any_source_component,
   src.source_net,
   src.source_group,
