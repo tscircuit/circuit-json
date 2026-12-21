@@ -14,6 +14,8 @@ export interface SourceComponentBase {
   supplier_part_numbers?: Partial<Record<SupplierName, string[]>>
   display_value?: string
   display_name?: string
+  /** Exclude unpopulated components even in a source-only build. */
+  do_not_place?: boolean
   are_pins_interchangeable?: boolean
   internally_connected_source_port_ids?: string[][]
   source_group_id?: string
@@ -31,6 +33,7 @@ export const source_component_base = z.object({
     .optional(),
   display_value: z.string().optional(),
   display_name: z.string().optional(),
+  do_not_place: z.boolean().optional(),
   are_pins_interchangeable: z.boolean().optional(),
   internally_connected_source_port_ids: z.array(z.array(z.string())).optional(),
   source_group_id: z.string().optional(),

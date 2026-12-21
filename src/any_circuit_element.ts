@@ -77,6 +77,8 @@ export const any_circuit_element = z.union([
   src.source_component_availability_warning,
   src.source_refdes_convention_warning,
   src.source_no_power_pin_defined_warning,
+  src.source_power_inrush_hint,
+  src.source_power_inrush_warning,
   src.source_no_ground_pin_defined_warning,
   src.source_component_pins_underspecified_warning,
   src.source_pin_must_be_connected_error,
