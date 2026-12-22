@@ -9,8 +9,6 @@ export const source_net = z.object({
   is_power: z.boolean().optional(),
   nominal_voltage: z.number().finite().positive().optional(),
   max_charging_current: z.number().finite().nonnegative().optional(),
-  max_slew_rate: z.number().finite().positive().optional(),
-  min_precharge_resistance: z.number().finite().positive().optional(),
   is_ground: z.boolean().optional(),
   is_digital_signal: z.boolean().optional(),
   is_analog_signal: z.boolean().optional(),
@@ -34,10 +32,6 @@ export interface SourceNet {
   nominal_voltage?: number
   /** Maximum current in A for capacitor charging after other loads. */
   max_charging_current?: number
-  /** Maximum voltage slew on this net in V/s. */
-  max_slew_rate?: number
-  /** Minimum series resistance in ohms of the unbypassed charging path. */
-  min_precharge_resistance?: number
   is_ground?: boolean
   is_digital_signal?: boolean
   is_analog_signal?: boolean

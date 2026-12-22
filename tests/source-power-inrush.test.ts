@@ -13,14 +13,8 @@ const net = {
 }
 test("net charging limits are independent flat SI values", () => {
   expect(source_net.parse(net)).toEqual(net)
-  const limits = {
-    nominal_voltage: 9,
-    max_charging_current: 0,
-    max_slew_rate: 500,
-    min_precharge_resistance: 15,
-  }
   for (const fields of [
-    limits,
+    { nominal_voltage: 9, max_charging_current: 3 },
     { nominal_voltage: 9 },
     { max_charging_current: 0 },
   ]) {
@@ -30,8 +24,8 @@ test("net charging limits are independent flat SI values", () => {
   for (const invalid of [
     { nominal_voltage: 0 },
     { max_charging_current: -1 },
-    { max_slew_rate: Infinity },
-    { min_precharge_resistance: 0 },
+    { nominal_voltage: Infinity },
+    { max_charging_current: Infinity },
   ]) {
     expect(source_net.safeParse({ ...net, ...invalid }).success).toBe(false)
   }
