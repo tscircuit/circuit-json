@@ -7,6 +7,8 @@ export const source_net = z.object({
   name: z.string(),
   member_source_group_ids: z.array(z.string()),
   is_power: z.boolean().optional(),
+  nominal_voltage: z.number().finite().positive().optional(),
+  max_charging_current: z.number().finite().nonnegative().optional(),
   is_ground: z.boolean().optional(),
   is_digital_signal: z.boolean().optional(),
   is_analog_signal: z.boolean().optional(),
@@ -26,6 +28,10 @@ export interface SourceNet {
   name: string
   member_source_group_ids: string[]
   is_power?: boolean
+  /** Operating voltage in V. Charging checks start from 0 V. */
+  nominal_voltage?: number
+  /** Maximum current in A for capacitor charging after other loads. */
+  max_charging_current?: number
   is_ground?: boolean
   is_digital_signal?: boolean
   is_analog_signal?: boolean
