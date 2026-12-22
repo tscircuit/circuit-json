@@ -1,10 +1,10 @@
-import { z } from "zod"
 import {
-  source_component_base,
   type SourceComponentBase,
+  source_component_base,
 } from "src/source/base/source_component_base"
-import { voltage, frequency, ms, rotation } from "../units"
 import { expectTypesMatch } from "src/utils/expect-types-match"
+import { z } from "zod"
+import { frequency, ms, rotation, voltage } from "../units"
 
 export const source_simple_voltage_source = source_component_base.extend({
   ftype: z.literal("simple_voltage_source"),
@@ -15,6 +15,9 @@ export const source_simple_voltage_source = source_component_base.extend({
   phase: rotation.optional(),
   duty_cycle: z
     .number()
+    .finite("Duty cycle must be a finite number")
+    .min(0, "Duty cycle must be non-negative")
+    .max(1, "Duty cycle cannot be greater than 1")
     .optional()
     .describe("Duty cycle as a fraction (0 to 1)"),
   pulse_delay: ms.optional(),
