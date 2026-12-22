@@ -11,25 +11,29 @@ const net = {
   name: "VIN",
   member_source_group_ids: [],
 }
-test("startup data uses finite SI values, including zero headroom", () => {
+test("net charging limits are independent flat SI values", () => {
   expect(source_net.parse(net)).toEqual(net)
-  const startup = {
-    voltage: 9,
-    available_current: 0,
+  const limits = {
+    nominal_voltage: 9,
+    max_charging_current: 0,
     max_slew_rate: 500,
     min_precharge_resistance: 15,
   }
-  expect(source_net.parse({ ...net, startup }).startup).toEqual(startup)
+  for (const fields of [
+    limits,
+    { nominal_voltage: 9 },
+    { max_charging_current: 0 },
+  ]) {
+    const rail = { ...net, ...fields }
+    expect(any_circuit_element.parse(rail)).toEqual(rail)
+  }
   for (const invalid of [
-    { voltage: 0 },
-    { available_current: -1 },
+    { nominal_voltage: 0 },
+    { max_charging_current: -1 },
     { max_slew_rate: Infinity },
     { min_precharge_resistance: 0 },
   ]) {
-    expect(
-      source_net.safeParse({ ...net, startup: { ...startup, ...invalid } })
-        .success,
-    ).toBe(false)
+    expect(source_net.safeParse({ ...net, ...invalid }).success).toBe(false)
   }
 })
 test("inrush hints and warnings round trip separately with path references", () => {
@@ -54,7 +58,11 @@ test("inrush hints and warnings round trip separately with path references", () 
   const warning = source_power_inrush_warning.parse({
     type: "source_power_inrush_warning",
     message: "Over budget",
-    paths,
+    paths: [{ ...paths[0], nominal_voltage: 9, max_charging_current: 3 }],
+  })
+  expect(warning.paths[0]).toMatchObject({
+    nominal_voltage: 9,
+    max_charging_current: 3,
   })
   expect(any_circuit_element.parse(warning)).toEqual(warning)
   expect(warning.warning_type).toBe(warning.type)

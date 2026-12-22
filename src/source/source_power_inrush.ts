@@ -9,8 +9,8 @@ const chargingPath = z.object({
   setting_source_component_id: z.string().optional(),
   capacitor_source_component_ids: z.array(z.string()).min(1),
   capacitance: z.number().finite().positive(),
-  voltage: z.number().finite().positive().optional(),
-  available_current: z.number().finite().nonnegative().optional(),
+  nominal_voltage: z.number().finite().positive().optional(),
+  max_charging_current: z.number().finite().nonnegative().optional(),
   nominal_current_limit: z.number().finite().positive().optional(),
   estimated_charging_current: z.number().finite().positive().optional(),
   minimum_charge_time: z.number().finite().positive().optional(),
@@ -24,8 +24,8 @@ export interface PowerInrushPath {
   setting_source_component_id?: string
   capacitor_source_component_ids: string[]
   capacitance: number
-  voltage?: number
-  available_current?: number
+  nominal_voltage?: number
+  max_charging_current?: number
   /** A switch setting, not a measured current or guaranteed transient bound. */
   nominal_current_limit?: number
   estimated_charging_current?: number
@@ -54,7 +54,7 @@ export const source_power_inrush_warning = diagnostic.extend({
     .default("source_power_inrush_warning"),
 })
 
-/** Missing startup data for one or more branches of a supply. Excluded from warning counts. */
+/** Missing charging data for one or more branches of a supply. Excluded from warning counts. */
 export interface SourcePowerInrushHint {
   type: "source_power_inrush_hint"
   source_power_inrush_hint_id: string
@@ -63,7 +63,7 @@ export interface SourcePowerInrushHint {
   subcircuit_id?: string
 }
 
-/** A modeled charging demand or startup limiter may exceed the available current. */
+/** A modeled charging demand or switch limit may exceed the available current. */
 export interface SourcePowerInrushWarning {
   type: "source_power_inrush_warning"
   source_power_inrush_warning_id: string
