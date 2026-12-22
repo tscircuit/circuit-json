@@ -36,6 +36,12 @@ export interface SimulationPcbTransientChannelSimulation {
    * default for the simulation consumer to interpret.
    */
   aggressor_disabled?: boolean
+  /**
+   * When true, every receiver waveform is recorded at the receiver's die,
+   * the IBIS die pad behind the package R, L and C, instead of at its PCB pin.
+   * Absent or false records receivers at their PCB pins.
+   */
+  probe_at_receiver_die?: boolean
 }
 
 export const simulation_pcb_transient_channel_simulation = z
@@ -53,6 +59,7 @@ export const simulation_pcb_transient_channel_simulation = z
       .optional(),
     aggressor_pattern: z.string().trim().optional(),
     aggressor_disabled: z.boolean().optional(),
+    probe_at_receiver_die: z.boolean().optional(),
   })
   .describe("Defines a PCB transient channel simulation run")
 
