@@ -32,19 +32,7 @@ export interface PowerInrushPath {
   minimum_charge_time?: number
 }
 
-const diagnostic = z.object({
-  message: z.string(),
-  paths: z.array(chargingPath).min(1),
-  subcircuit_id: z.string().optional(),
-})
-
-export const source_power_inrush_hint = diagnostic.extend({
-  type: z.literal("source_power_inrush_hint"),
-  source_power_inrush_hint_id: getZodPrefixedIdWithDefault(
-    "source_power_inrush_hint",
-  ),
-})
-export const source_power_inrush_warning = diagnostic.extend({
+export const source_power_inrush_warning = z.object({
   type: z.literal("source_power_inrush_warning"),
   source_power_inrush_warning_id: getZodPrefixedIdWithDefault(
     "source_power_inrush_warning",
@@ -52,18 +40,12 @@ export const source_power_inrush_warning = diagnostic.extend({
   warning_type: z
     .literal("source_power_inrush_warning")
     .default("source_power_inrush_warning"),
+  message: z.string(),
+  paths: z.array(chargingPath).min(1),
+  subcircuit_id: z.string().optional(),
 })
 
-/** Missing charging data for one or more branches of a supply. Excluded from warning counts. */
-export interface SourcePowerInrushHint {
-  type: "source_power_inrush_hint"
-  source_power_inrush_hint_id: string
-  message: string
-  paths: PowerInrushPath[]
-  subcircuit_id?: string
-}
-
-/** A modeled charging demand or switch limit may exceed the available current. */
+/** Possible excessive inrush at switch-on, with or without a declared current budget. */
 export interface SourcePowerInrushWarning {
   type: "source_power_inrush_warning"
   source_power_inrush_warning_id: string
@@ -72,16 +54,9 @@ export interface SourcePowerInrushWarning {
   paths: PowerInrushPath[]
   subcircuit_id?: string
 }
-export type SourcePowerInrushHintInput = z.input<
-  typeof source_power_inrush_hint
->
 export type SourcePowerInrushWarningInput = z.input<
   typeof source_power_inrush_warning
 >
-expectTypesMatch<
-  SourcePowerInrushHint,
-  z.infer<typeof source_power_inrush_hint>
->(true)
 expectTypesMatch<
   SourcePowerInrushWarning,
   z.infer<typeof source_power_inrush_warning>

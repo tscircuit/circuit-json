@@ -30,7 +30,7 @@ test("net charging limits are independent flat SI values", () => {
     expect(source_net.safeParse({ ...net, ...invalid }).success).toBe(false)
   }
 })
-test("inrush hints and warnings round trip separately with path references", () => {
+test("inrush warnings preserve path references with or without a charging budget", () => {
   const paths = [
     {
       input_source_net_id: "in",
@@ -42,13 +42,20 @@ test("inrush hints and warnings round trip separately with path references", () 
       nominal_current_limit: 3.63,
     },
   ]
-  const hint = any_circuit_element.parse({
-    type: "source_power_inrush_hint",
-    message: "Check the budget",
+  const possible = source_power_inrush_warning.parse({
+    type: "source_power_inrush_warning",
+    message: "High inrush current may occur at switch-on.",
     paths,
   })
-  expect(hint).not.toHaveProperty("warning_type")
-  expect(hint).toMatchObject({ type: "source_power_inrush_hint", paths })
+  expect(possible).toMatchObject({
+    type: "source_power_inrush_warning",
+    warning_type: "source_power_inrush_warning",
+    paths,
+  })
+  expect(possible.source_power_inrush_warning_id).toStartWith(
+    "source_power_inrush_warning_",
+  )
+  expect(any_circuit_element.parse(possible)).toEqual(possible)
   const warning = source_power_inrush_warning.parse({
     type: "source_power_inrush_warning",
     message: "Over budget",
