@@ -17,6 +17,7 @@ export const pcb_fabrication_note_path = z
     ),
     pcb_component_id: z.string().optional(),
     pcb_panel_id: z.string().optional(),
+    pcb_group_id: z.string().optional(),
     subcircuit_id: z.string().optional(),
     layer: layer_ref,
     route: z.array(point),
@@ -43,6 +44,7 @@ export interface PcbFabricationNotePath {
   /** Omitted for board/panel-level annotations, matching standalone silkscreen ownership. */
   pcb_component_id?: string
   pcb_panel_id?: string
+  pcb_group_id?: string
   subcircuit_id?: string
   layer: LayerRef
   route: Point[]
