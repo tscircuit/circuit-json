@@ -256,6 +256,7 @@ https://github.com/user-attachments/assets/2f28b7ba-689e-4d80-85b2-5bdef84b41f8
     - [SimulationPcbReturnCurrentHeatmap](#simulationpcbreturncurrentheatmap)
     - [SimulationPcbReturnCurrentMarker](#simulationpcbreturncurrentmarker)
     - [SimulationPcbReturnCurrentResult](#simulationpcbreturncurrentresult)
+    - [SimulationPcbTraceCrossSection](#simulationpcbtracecrosssection)
     - [SimulationPcbTransientChannelResult](#simulationpcbtransientchannelresult)
     - [SimulationPcbTransientChannelSimulation](#simulationpcbtransientchannelsimulation)
     - [SimulationReturnCurrentContact](#simulationreturncurrentcontact)
@@ -5140,6 +5141,32 @@ interface SimulationPcbReturnCurrentResult {
   pcb_board_id: string
   simulation_return_current_excitation_ids: string[]
   frequency_hz?: number
+}
+```
+
+### SimulationPcbTraceCrossSection
+
+[Source](https://github.com/tscircuit/circuit-json/blob/main/src/simulation/simulation_pcb_trace_cross_section.ts)
+
+The 2D cross-section a transient channel simulation solved for one straight span of routed copper.
+
+```typescript
+/** The 2D cross-section a transient channel simulation solved for one straight span of routed copper. */
+interface SimulationPcbTraceCrossSection {
+  type: "simulation_pcb_trace_cross_section"
+  simulation_pcb_trace_cross_section_id: string
+  simulation_pcb_transient_channel_simulation_id: string
+  /** The trace this span belongs to. Its conductor sits at x = 0. Heights (z) are measured from the lower face of the bottom copper. */
+  pcb_trace_id: string
+  layer: LayerRef
+  /** Ends of the span in board coordinates. */
+  start: Point
+  end: Point
+  conductors: SimulationPcbTraceCrossSectionConductor[]
+  reference_planes: SimulationPcbTraceCrossSectionReferencePlane[]
+  dielectric_layers: SimulationPcbTraceCrossSectionDielectricLayer[]
+  /** Omitted when the simulation has not solved this span yet. */
+  matrices?: SimulationPcbTraceCrossSectionMatrices[]
 }
 ```
 
