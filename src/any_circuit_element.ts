@@ -70,6 +70,7 @@ export const any_circuit_element = z.union([
   src.source_project_metadata,
   src.source_invalid_component_property_error,
   src.source_trace_not_connected_error,
+  src.source_firmware_compatibility_warning,
   src.source_pin_missing_trace_warning,
   src.source_unnamed_trace_warning,
   src.source_confusing_net_name_warning,
