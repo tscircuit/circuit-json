@@ -20,6 +20,7 @@ export interface SourceComponentBase {
   internally_connected_source_port_ids?: string[][]
   source_group_id?: string
   subcircuit_id?: string
+  metadata?: Record<string, unknown>
 }
 
 export const source_component_base = z.object({
@@ -38,6 +39,7 @@ export const source_component_base = z.object({
   internally_connected_source_port_ids: z.array(z.array(z.string())).optional(),
   source_group_id: z.string().optional(),
   subcircuit_id: z.string().optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 })
 
 type InferredSourceComponentBase = z.infer<typeof source_component_base>
