@@ -1483,6 +1483,11 @@ interface SourceTrace {
   name?: string
   display_name?: string
   min_trace_thickness?: number
+  /** Minimum copper edge gap in mm from this trace to a different net's
+   * trace, pad, or via on a shared layer. The strictest applicable board,
+   * net, or trace minimum on either side of the gap takes precedence. */
+
+  min_trace_clearance?: number
 }
 ```
 
