@@ -13,6 +13,12 @@ export interface SourceTrace {
   name?: string
   display_name?: string
   min_trace_thickness?: number
+  /**
+   * Minimum copper edge gap in mm from this trace to a different net's
+   * trace, pad, or via on a shared layer. The strictest applicable board,
+   * net, or trace minimum on either side of the gap takes precedence.
+   */
+  min_trace_clearance?: number
 }
 
 export const source_trace = z.object({
@@ -26,6 +32,7 @@ export const source_trace = z.object({
   max_via_count: z.number().int().nonnegative().optional(),
   name: z.string().optional(),
   min_trace_thickness: z.number().optional(),
+  min_trace_clearance: z.number().finite().nonnegative().optional(),
   display_name: z.string().optional(),
 })
 
